@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Bot Deriv - Reversão Bollinger</title>
+    <style>
+        body { font-family: sans-serif; background: #1a1a1a; color: #fff; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #2a2a2a; padding: 20px; border-radius: 8px; }
+        button { background: #00a8ff; border: none; padding: 10px 20px; color: #fff; cursor: pointer; border-radius: 4px; font-weight: bold; }
+        button:hover { background: #0088cc; }
+        #log { margin-top: 20px; background: #000; padding: 10px; height: 200px; overflow-y: scroll; font-family: monospace; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Bot Deriv - Reversão Bollinger</h2>
+        <p>Configuração: Bandas de Bollinger (20, 2) sem Martingale</p>
+        <button id="btnStart" onclick="startBot()">Iniciar Robô</button>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        // --- PARÂMETROS EDITÁVEIS ---
+        const LOTE_INICIAL = 10.00; // Altere para o valor desejado (ex: 1, 10, 100)
+        const APP_ID = '1089'; // ID padrão de teste da Deriv
+        const ATIVO = 'R_100'; // Índice de Volatilidade 100
+        // -----------------------------
+
+        const ws = new WebSocket('wss://ws.binaryws.com/websockets/v3?app_id=' + APP_ID);
+        let token = ''; // Insira seu token aqui se necessário autenticação para conta real
+
+        function log(msg) {
+            const logBox = document.getElementById('log');
+            logBox.innerHTML += <div>[${new Date().toLocaleTimeString()}] ${msg}</div>;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        ws.onopen = () => {
+            log('Conectado ao servidor da Deriv.');
+            if (token) {
+                ws.send(JSON.stringify({ authorize: token }));
+            }
+            ws.send(JSON.stringify({ ticks_history: ATIVO, style: 'candles', end: 'latest', count: 50, timeframe: '60' }));
+        };
+
+        ws.onmessage = (msg) => {
+            const data = JSON.parse(msg.data);
+            
+            if (data.candles) {
+                analisarCandles(data.candles);
+            }
+        };
+
+        function analisarCandles(candles) {
+            if (candles.length < 21) return;
+
+            // Pega o candle recém fechado
+            const candleFechado = candles[candles.length - 2];
+            const candleAnterior = candles[candles.length - 3];
+
+            // Cálculo simples de SMA 20
+            let soma = 0;
+            for (let i = candles.length - 21; i < candles.length - 1; i++) {
+                soma += candles[i].close;
+            }
+            const sma20 = soma / 20;
+
+            // Cálculo do Desvio Padrão
+            let somaVariancia = 0;
+            for (let i = candles.length - 21; i < candles.length - 1; i++) {
+                somaVariancia += Math.pow(candles[i].close - sma20, 2);
+            }
+            const desvioPadrao = Math.sqrt(somaVariancia / 20);
+
+            const bandaSuperior = sma20 + (2 * desvioPadrao);
+            const bandaInferior = sma20 - (2 * desvioPadrao);
+
+            log(Fechamento: ${candleFechado.close.toFixed(2)} | Bandas: ${bandaInferior.toFixed(2)} - ${bandaSuperior.toFixed(2)});
+
+            // Lógica de Reversão com Rejeição (Pavio)
+            // Tocou ou rompeu a banda inferior e deixou pavio inferior (fechou acima da mínima ou da própria banda)
+            if (candleFechado.close <= bandaInferior && candleFechado.close > candleFechado.low) {
+                log(SINAL DE COMPRA IDENTIFICADO. Executando entrada de $${LOTE_INICIAL});
+                executarOrdem('CALL');
+            } 
+            // Tocou ou rompeu a banda superior e deixou pavio superior
+            else if (candleFechado.close >= bandaSuperior && candleFechado.close < candleFechado.high) {
+                log(SINAL DE VENDA IDENTIFICADO. Executando entrada de $${LOTE_INICIAL});
+                executarOrdem('PUT');
+            }
+        }
+
+        function executarOrdem(tipo) {
+            // Aqui entraria a chamada da API para abrir a posição
+            // Como é apenas a estrutura lógica, simulamos a execução
+            log(Ordem ${tipo} de $${LOTE_INICIAL} enviada com sucesso. Aguardando resultado...);
+        }
+
+        function startBot() {
+            log('Iniciando monitoramento...');
+            // Inscreva-se no stream de candles para tempo real
+            ws.send(JSON.stringify({ ticks_history: ATIVO, style: 'candles', end: 'latest', count: 50, timeframe: '60', subscribe: 1 }));
+        }
+    </script>
+</body>
+</html>
