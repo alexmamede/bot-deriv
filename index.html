@@ -89,7 +89,6 @@
 
     <!-- Header Navigation -->
     <header class="bg-cardBg/90 backdrop-blur-md border-b border-borderBg sticky top-0 z-40 px-4 lg:px-8 py-3.5 relative overflow-hidden">
-        <!-- Gráfico de candles decorativo no fundo do cabeçalho -->
         <div class="pointer-events-none absolute inset-0 opacity-20" aria-hidden="true">
             <svg class="w-full h-full" viewBox="0 0 1200 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -118,7 +117,6 @@
             <!-- Brand -->
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 via-amber-400 to-emerald-400 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-amber-500/25 border border-amber-300/40" title="Mamede Trader">
-                    <!-- Figurinha personalizada de Candles / Mercado Financeiro -->
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M6 4V20M12 3V21M18 5V19" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
                         <rect x="4" y="8" width="4" height="7" rx="1" fill="#0f172a"/>
@@ -168,6 +166,7 @@
     <!-- Main Workspace -->
     <main class="max-w-7xl mx-auto px-4 lg:px-8 py-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
 
+        <!-- Bot Selector Bar -->
         <section class="lg:col-span-12 bg-cardBg border border-borderBg rounded-2xl p-4 shadow-xl relative z-30">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -187,9 +186,9 @@
                             <span>Bot 1 · Dígitos</span>
                             <i id="check-digits-bot" class="fa-solid fa-check text-amber-400"></i>
                         </button>
-                        <button id="select-candles-bot" type="button" role="option" aria-selected="false" onclick="selectBotStrategy('candles')" class="w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800 transition flex items-center justify-between">
-                            <span>Bot 2 · Tendência e Retração</span>
-                            <i id="check-candles-bot" class="fa-solid fa-check text-cyan-400 hidden"></i>
+                        <button id="select-reversal-bot" type="button" role="option" aria-selected="false" onclick="selectBotStrategy('reversal')" class="w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800 transition flex items-center justify-between">
+                            <span>Bot 3 · Reversão</span>
+                            <i id="check-reversal-bot" class="fa-solid fa-check text-purple-400 hidden"></i>
                         </button>
                     </div>
                 </div>
@@ -362,7 +361,7 @@
                 </div>
             </div>
 
-            <!-- EXHAUSTION MONITOR CARD (2-4 LED SLOTS) -->
+            <!-- EXHAUSTION MONITOR CARD (2-4 LED SLOTS - BOT 1) -->
             <div id="trigger-card" class="bg-cardBg border border-borderBg rounded-2xl p-5 shadow-xl relative overflow-hidden transition-all duration-300">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                     <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
@@ -382,30 +381,24 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                    <!-- Progress Slots (Visual 4 LEDs) -->
                     <div class="md:col-span-8 flex flex-col gap-2">
                         <div class="text-xs text-slate-400 flex justify-between">
                             <span>Sequência atual para entrada:</span>
                             <span id="trigger-fraction-text" class="font-bold text-amber-400">0 / 4</span>
                         </div>
-                        <!-- Step Slots (4 LEDs) -->
                         <div id="trigger-slots-container" class="grid grid-cols-4 gap-2">
-                            <!-- Slot 1 -->
                             <div id="slot-0" class="h-14 rounded-xl bg-slate-900 border border-borderBg flex flex-col items-center justify-center transition">
                                 <span class="text-[9px] text-slate-500 uppercase font-semibold">1º Tick</span>
                                 <span id="slot-val-0" class="text-sm font-mono font-bold text-slate-600">-</span>
                             </div>
-                            <!-- Slot 2 -->
                             <div id="slot-1" class="h-14 rounded-xl bg-slate-900 border border-borderBg flex flex-col items-center justify-center transition">
                                 <span class="text-[9px] text-slate-500 uppercase font-semibold">2º Tick</span>
                                 <span id="slot-val-1" class="text-sm font-mono font-bold text-slate-600">-</span>
                             </div>
-                            <!-- Slot 3 -->
                             <div id="slot-2" class="h-14 rounded-xl bg-slate-900 border border-borderBg flex flex-col items-center justify-center transition">
                                 <span class="text-[9px] text-slate-500 uppercase font-semibold">3º Tick</span>
                                 <span id="slot-val-2" class="text-sm font-mono font-bold text-slate-600">-</span>
                             </div>
-                            <!-- Slot 4 -->
                             <div id="slot-3" class="h-14 rounded-xl bg-slate-900 border border-borderBg flex flex-col items-center justify-center transition">
                                 <span class="text-[9px] text-slate-500 uppercase font-semibold">4º Tick</span>
                                 <span id="slot-val-3" class="text-sm font-mono font-bold text-slate-600">-</span>
@@ -413,7 +406,6 @@
                         </div>
                     </div>
 
-                    <!-- Current Price & Last Digit Big Display -->
                     <div class="md:col-span-4 bg-slate-900/90 rounded-xl p-3 border border-borderBg flex flex-col items-center justify-center text-center">
                         <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Último Dígito (Tick)</span>
                         <div id="big-last-digit" class="text-3xl font-black text-white font-mono my-0.5">
@@ -424,43 +416,72 @@
                 </div>
             </div>
 
-            <div id="candle-monitor-card" class="hidden bg-cardBg border border-borderBg rounded-2xl p-5 shadow-xl relative overflow-hidden">
+            <!-- BOT 3 · REVERSÃO BOLLINGER CARD -->
+            <div id="reversal-monitor-card" class="hidden bg-cardBg border border-borderBg rounded-2xl p-5 shadow-xl relative overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-chart-line text-cyan-400"></i> Tendência, retração e confirmação</h3>
-                    <span id="candle-bot-state" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-borderBg">Aguardando dados de candles</span>
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-arrows-rotate text-purple-400"></i> Bot 3 · Reversão Bollinger (20, 2)
+                        </h3>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Ativo: Volatility 100 Index (R_100) · Candles 1 min · Rejeição de pavio nas bandas</p>
+                    </div>
+                    <span id="reversal-bot-state" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                        Aguardando candles
+                    </span>
                 </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div class="rounded-xl bg-slate-900/80 border border-borderBg p-3"><div class="text-[10px] text-slate-500 uppercase">Tendência · 5 min</div><div id="candle-trend-status" class="mt-1 text-sm font-bold text-slate-300">Aguardando histórico</div><div id="candle-ema-status" class="mt-1 text-[10px] text-slate-500">EMA 20 / EMA 50</div></div>
-                    <div class="rounded-xl bg-slate-900/80 border border-borderBg p-3"><div class="text-[10px] text-slate-500 uppercase">Entrada · 1 min</div><div id="candle-signal-status" class="mt-1 text-sm font-bold text-slate-300">Aguardando confirmação</div><div class="mt-1 text-[10px] text-slate-500">Retração na EMA 20 + fechamento confirmando a tendência</div></div>
-                    <div class="rounded-xl bg-slate-900/80 border border-borderBg p-3"><div class="text-[10px] text-slate-500 uppercase">Proposta Deriv</div><div id="candle-payout-status" class="mt-1 text-sm font-bold text-slate-300">Exigência mínima: +60%</div><div class="mt-1 text-[10px] text-slate-500">A ordem só será enviada se a cotação atender ao filtro.</div></div>
+                    <div class="rounded-xl bg-slate-900/80 border border-borderBg p-3">
+                        <div class="text-[10px] text-slate-500 uppercase">Banda Superior (PUT)</div>
+                        <div id="reversal-upper-band" class="mt-1 text-sm font-mono font-bold text-red-400">—</div>
+                        <div class="mt-1 text-[10px] text-slate-500">Fechamento ≥ Banda Sup. com pavio superior</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-900/80 border border-borderBg p-3">
+                        <div class="text-[10px] text-slate-500 uppercase">Média Móvel (SMA 20)</div>
+                        <div id="reversal-sma-band" class="mt-1 text-sm font-mono font-bold text-purple-300">—</div>
+                        <div id="reversal-last-close" class="mt-1 text-[10px] text-slate-500">Último fechamento: —</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-900/80 border border-borderBg p-3">
+                        <div class="text-[10px] text-slate-500 uppercase">Banda Inferior (CALL)</div>
+                        <div id="reversal-lower-band" class="mt-1 text-sm font-mono font-bold text-emerald-400">—</div>
+                        <div class="mt-1 text-[10px] text-slate-500">Fechamento ≤ Banda Inf. com pavio inferior</div>
+                    </div>
                 </div>
-                <div class="mt-3 rounded-xl bg-slate-950/80 border border-borderBg p-2"><canvas id="candle-price-chart" class="w-full h-52"></canvas></div>
-                <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px] text-slate-400">
-                    <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2">Aposta fixa (US$)<input id="candle-stake" type="number" min="1" step="1" value="10" class="mt-1 w-full bg-slate-950 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-white"></label>
-                    <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2">Stop diário (US$)<input id="candle-daily-loss" type="number" min="1" step="1" value="10" class="mt-1 w-full bg-slate-950 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-white"></label>
-                    <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2">Meta diária (US$)<input id="candle-daily-target" type="number" min="1" step="1" value="10" class="mt-1 w-full bg-slate-950 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-white"></label>
-                    <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2">Lucro mínimo (%)<input id="candle-min-return" type="number" min="60" step="1" value="60" class="mt-1 w-full bg-slate-950 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-white"></label>
+
+                <div class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-2 text-[10px] text-slate-400">
+                    <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2">
+                        Lote / Entrada inicial ($)
+                        <input id="reversal-stake" type="number" min="0.35" step="0.35" value="1.00" onchange="syncReversalStake()" class="mt-1 w-full bg-slate-950 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-white font-mono">
+                    </label>
+                    <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2">
+                        Duração do contrato
+                        <select id="reversal-duration" class="mt-1 w-full bg-slate-950 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-white">
+                            <option value="1|t">1 Tick</option>
+                            <option value="5|t">5 Ticks</option>
+                            <option value="1|m" selected>1 Minuto</option>
+                        </select>
+                    </label>
+                    <div class="col-span-2 md:col-span-1 rounded-lg bg-slate-900/80 border border-borderBg p-2 flex flex-col justify-center">
+                        <span class="text-[10px] text-slate-500">Sinal / Rejeição</span>
+                        <span id="reversal-signal-status" class="mt-1 text-xs font-bold text-slate-300">Aguardando fechamento de candle</span>
+                    </div>
                 </div>
-                <p class="mt-3 text-[10px] text-amber-300/80">Sem gale. O bot para depois da primeira perda ou quando a meta diária for alcançada. Os candles precisam estar conectados à conta Demo ou Real da Deriv.</p>
             </div>
 
             <!-- Key Financial Metrics Row -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <!-- Lucro/Prejuízo -->
                 <div class="bg-cardBg border border-borderBg rounded-2xl p-4">
                     <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block mb-1">Lucro Total</span>
                     <span id="stat-pnl" class="text-xl font-black font-mono text-white">$0.00</span>
                     <span id="stat-pnl-percent" class="text-[10px] block text-slate-400 font-semibold mt-0.5">(0.00%)</span>
                 </div>
 
-                <!-- Assertividade -->
                 <div class="bg-cardBg border border-borderBg rounded-2xl p-4">
                     <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block mb-1">Assertividade</span>
                     <span id="stat-winrate" class="text-xl font-black font-mono text-emerald-400">0.0%</span>
                     <span id="stat-trades-count" class="text-[10px] block text-slate-400 mt-0.5">0 operações</span>
                 </div>
 
-                <!-- Vitórias / Progresso da Meta -->
                 <div class="bg-cardBg border border-borderBg rounded-2xl p-4">
                     <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block mb-1">Progresso Meta Wins</span>
                     <div class="flex items-center gap-2 text-lg font-black font-mono">
@@ -471,7 +492,6 @@
                     <span id="stat-losses-count" class="text-[10px] block text-slate-400 mt-0.5">Derrotas: 0</span>
                 </div>
 
-                <!-- Próxima Mão -->
                 <div class="bg-cardBg border border-borderBg rounded-2xl p-4">
                     <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block mb-1">Próxima Entrada</span>
                     <span id="stat-next-stake" class="text-xl font-black font-mono text-amber-400">$1.00</span>
@@ -491,12 +511,10 @@
                     </div>
                 </div>
 
-                <!-- Horizontal Strip -->
                 <div id="digits-strip" class="flex items-center gap-1.5 overflow-x-auto pb-2 pt-1">
                     <span class="text-xs text-slate-500 italic">Aguardando dados de ticks...</span>
                 </div>
 
-                <!-- Last Digits Bar Chart (0-9) -->
                 <div>
                     <span class="text-[11px] text-slate-400 font-semibold block mb-2">Frequência de Dígitos (Últimos 25 Ticks)</span>
                     <div class="h-32 w-full">
@@ -516,14 +534,13 @@
                     </button>
                 </div>
 
-                <!-- History Table -->
                 <div id="tab-content-history" class="flex-1 overflow-x-auto">
                     <table class="w-full text-left text-xs text-slate-300">
                         <thead class="bg-slate-900/80 text-slate-400 font-semibold border-b border-borderBg">
                             <tr>
                                 <th class="p-2.5">Horário</th>
                                 <th class="p-2.5">Gatilho / Sentido</th>
-                                <th class="p-2.5">Dígito Saído</th>
+                                <th class="p-2.5">Dígito / Saída</th>
                                 <th class="p-2.5">Entrada</th>
                                 <th class="p-2.5">Lucro/Prejuízo</th>
                                 <th class="p-2.5">Resultado</th>
@@ -537,7 +554,6 @@
                     </table>
                 </div>
 
-                <!-- System Console Logs -->
                 <div id="tab-content-logs" class="hidden flex-1">
                     <div id="log-console" class="h-44 overflow-y-auto bg-slate-900 p-3 rounded-xl border border-borderBg font-mono text-xs text-slate-300 space-y-1">
                         <div class="text-slate-500">[SISTEMA] Inicializado. Aguardando comando...</div>
@@ -551,7 +567,7 @@
 
     <!-- Footer -->
     <footer class="bg-cardBg border-t border-borderBg py-3 text-center text-xs text-slate-500">
-        Bot de Trading - Estratégia configurável de 2, 3 ou 4 ticks &copy; 2026.
+        Bot de Trading - Mamede Trader &copy; 2026.
     </footer>
 
     <!-- JAVASCRIPT APP ENGINE -->
@@ -569,18 +585,22 @@
         let settledContractIds = new Set();
         let connectedAccountMode = null;
         let connectedAccountId = null;
+
+        // Bot Selection: 'digits' (Bot 1) | 'reversal' (Bot 3 - Bollinger Reversão)
         let selectedBotStrategy = 'digits';
         let activeTradeMode = 'digits';
-        let pendingCandleProposalReqId = null;
-        let candleM1 = [];
-        let candleM5 = [];
-        let candleRequestGranularity = new Map();
-        let candleSubscriptionGranularity = new Map();
-        let lastEvaluatedM1OpenTime = null;
-        let candleDailyState = null;
+
+        // Reversal Bollinger (Bot 3) state
+        let reversalCandlesM1 = [];
+        let reversalRequestGranularity = new Map();
+        let reversalSubscriptionGranularity = new Map();
+        let lastEvaluatedReversalCandleTime = null;
+        let simCandleM1 = [];
+        let simTickCount = 0;
+
         let lastBuySentAt = null;
         let requestSequence = 1;
-        let isDemoMode = true; // Default to Demo / Simulation
+        let isDemoMode = true;
         let isBotRunning = false;
         let isBotPaused = false;
         let requiredTriggerTicks = 4;
@@ -598,10 +618,10 @@
         let currentStake = 1.00;
         let martingaleStep = 0;
 
-        // Ticks & Exhaustion Strategy Memory
+        // Ticks & Digits Strategy Memory
         let last25Digits = [];
-        let highDigitSequence = []; // Consecutive 7, 8, 9 => DIGITUNDER 7
-        let lowDigitSequence = [];  // Consecutive 0, 1, 2 => DIGITOVER 2
+        let highDigitSequence = [];
+        let lowDigitSequence = [];
         let highTriggerLogged = false;
         let lowTriggerLogged = false;
         let isTradeInProgress = false;
@@ -637,51 +657,66 @@
 
         function selectBotStrategy(mode) {
             toggleBotDropdown(false);
-            if (mode !== 'digits' && mode !== 'candles') return;
+            if (mode !== 'digits' && mode !== 'reversal') return;
             if (isBotRunning || isTradeInProgress) {
                 showToast('Pare o robô e aguarde a operação atual antes de trocar.', 'warning');
                 return;
             }
             selectedBotStrategy = mode;
             document.getElementById('trigger-card').classList.toggle('hidden', mode !== 'digits');
-            document.getElementById('candle-monitor-card').classList.toggle('hidden', mode !== 'candles');
+            document.getElementById('reversal-monitor-card').classList.toggle('hidden', mode !== 'reversal');
+
             const digitsButton = document.getElementById('select-digits-bot');
-            const candlesButton = document.getElementById('select-candles-bot');
+            const reversalButton = document.getElementById('select-reversal-bot');
             const checkDigits = document.getElementById('check-digits-bot');
-            const checkCandles = document.getElementById('check-candles-bot');
+            const checkReversal = document.getElementById('check-reversal-bot');
             const subtitle = document.getElementById('selected-bot-subtitle');
-            const headerBadge = document.getElementById('header-strategy-badge');
 
             digitsButton.className = mode === 'digits'
                 ? 'w-full text-left px-3.5 py-2.5 text-xs font-bold text-amber-400 bg-amber-500/10 hover:bg-slate-800 transition flex items-center justify-between'
                 : 'w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800 transition flex items-center justify-between';
-            candlesButton.className = mode === 'candles'
-                ? 'w-full text-left px-3.5 py-2.5 text-xs font-bold text-cyan-400 bg-cyan-500/10 hover:bg-slate-800 transition flex items-center justify-between'
+
+            reversalButton.className = mode === 'reversal'
+                ? 'w-full text-left px-3.5 py-2.5 text-xs font-bold text-purple-300 bg-purple-500/10 hover:bg-slate-800 transition flex items-center justify-between'
                 : 'w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800 transition flex items-center justify-between';
 
             digitsButton.setAttribute('aria-selected', String(mode === 'digits'));
-            candlesButton.setAttribute('aria-selected', String(mode === 'candles'));
+            reversalButton.setAttribute('aria-selected', String(mode === 'reversal'));
             if (checkDigits) checkDigits.classList.toggle('hidden', mode !== 'digits');
-            if (checkCandles) checkCandles.classList.toggle('hidden', mode !== 'candles');
+            if (checkReversal) checkReversal.classList.toggle('hidden', mode !== 'reversal');
+
             if (subtitle) {
                 subtitle.innerText = mode === 'digits'
                     ? 'Operando: Bot 1 · Dígitos'
-                    : 'Operando: Bot 2 · Tendência e Retração';
+                    : 'Operando: Bot 3 · Reversão Bollinger';
             }
-            if (headerBadge) {
-                headerBadge.innerText = mode === 'digits' ? 'ESTRATÉGIA DE DÍGITOS' : 'TENDÊNCIA E RETRAÇÃO';
-                headerBadge.className = mode === 'digits'
-                    ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                    : 'text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30';
-            }
+
             const triggerSelector = document.getElementById('trigger-count-select');
             triggerSelector.disabled = mode !== 'digits' || isBotRunning;
             triggerSelector.classList.toggle('opacity-50', triggerSelector.disabled);
             triggerSelector.classList.toggle('cursor-not-allowed', triggerSelector.disabled);
-            if (mode === 'candles') {
-                updateCandleMonitor();
-                if (isConnected && candleM1.length >= 55 && candleM5.length >= 55) showToast('Bot de candles selecionado. Conecte em Demo para testar.', 'info');
-                else showToast('Bot de candles selecionado. Conecte à Deriv para carregar os candles.', 'info');
+
+            if (mode === 'reversal') {
+                syncReversalStake();
+                updateReversalBollingerUI();
+                showToast('Bot 3 · Reversão Bollinger selecionado.', 'info');
+            } else {
+                currentStake = parseFloat(document.getElementById('initial-stake').value) || 1.00;
+                updateMetricsUI();
+            }
+        }
+
+        function syncReversalStake() {
+            const revStakeInput = document.getElementById('reversal-stake');
+            const initStakeInput = document.getElementById('initial-stake');
+            if (!revStakeInput) return;
+            const val = Math.max(0.35, parseFloat(revStakeInput.value) || 1.00);
+            if (initStakeInput && selectedBotStrategy === 'reversal') {
+                initStakeInput.value = val.toFixed(2);
+            }
+            if (!isBotRunning && selectedBotStrategy === 'reversal') {
+                currentStake = val;
+                updateMetricsUI();
             }
         }
 
@@ -701,26 +736,26 @@
 
             if (type === 'trigger') {
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(587.33, now); // D5
-                osc.frequency.setValueAtTime(880, now + 0.1); // A5
+                osc.frequency.setValueAtTime(587.33, now);
+                osc.frequency.setValueAtTime(880, now + 0.1);
                 gain.gain.setValueAtTime(0.15, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
                 osc.start(now);
                 osc.stop(now + 0.3);
             } else if (type === 'win') {
                 osc.type = 'triangle';
-                osc.frequency.setValueAtTime(523.25, now); // C5
-                osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
-                osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
-                osc.frequency.setValueAtTime(1046.50, now + 0.24); // C6
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.08);
+                osc.frequency.setValueAtTime(783.99, now + 0.16);
+                osc.frequency.setValueAtTime(1046.50, now + 0.24);
                 gain.gain.setValueAtTime(0.2, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
                 osc.start(now);
                 osc.stop(now + 0.45);
             } else if (type === 'loss') {
                 osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(220, now); // A3
-                osc.frequency.setValueAtTime(164.81, now + 0.15); // E3
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.setValueAtTime(164.81, now + 0.15);
                 gain.gain.setValueAtTime(0.2, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
                 osc.start(now);
@@ -835,7 +870,6 @@
         async function loadDerivAccounts() {
             const token = document.getElementById('api-token').value.trim();
             const appId = document.getElementById('deriv-app-id').value.trim();
-            const select = document.getElementById('deriv-account-id');
             const button = document.getElementById('btn-load-accounts');
             if (!token || !appId) {
                 showToast('Preencha o token e o novo App ID antes de buscar as contas.', 'warning');
@@ -988,11 +1022,11 @@
                     document.getElementById('demo-btn-label').innerText = 'Modo Simulação (Offline)';
                     document.getElementById('status-text').innerText = accountMode === 'demo' ? 'Conectado (Conta Demo)' : 'Conectado (Conta Real)';
                     document.getElementById('status-indicator').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-                    addLog(isReconnect ? 'Conexão restabelecida. O bot permanece pausado; confira as operações e clique em Iniciar.' : 'WebSocket autenticado. Carregando saldo e ticks...', 'SISTEMA');
+                    addLog(isReconnect ? 'Conexão restabelecida. O bot permanece pausado; confira as operações e clique em Iniciar.' : 'WebSocket autenticado. Carregando saldo, ticks e candles...', 'SISTEMA');
                     socket.send(JSON.stringify({ balance: 1 }));
                     socket.send(JSON.stringify({ ticks: 'R_100', subscribe: 1 }));
-                    subscribeCandleHistory(socket, 60, 120);
-                    subscribeCandleHistory(socket, 300, 120);
+                    subscribeReversalCandles(socket, 60, 60);
+
                     if (keepAliveTimer) clearInterval(keepAliveTimer);
                     keepAliveTimer = setInterval(() => {
                         if (ws === socket && socket.readyState === WebSocket.OPEN) {
@@ -1062,9 +1096,10 @@
             }
         }
 
-        function subscribeCandleHistory(socket, granularity, count) {
+        // --- BOT 3: REVERSÃO BOLLINGER (20, 2) ---
+        function subscribeReversalCandles(socket, granularity, count) {
             const reqId = requestSequence++;
-            candleRequestGranularity.set(reqId, granularity);
+            reversalRequestGranularity.set(reqId, granularity);
             socket.send(JSON.stringify({
                 ticks_history: 'R_100',
                 end: 'latest',
@@ -1077,6 +1112,7 @@
         }
 
         function normalizeCandle(raw) {
+            if (!raw) return null;
             const openTime = Number(raw.open_time ?? raw.epoch ?? raw.id);
             const candle = {
                 open_time: openTime,
@@ -1094,8 +1130,158 @@
             const isNewCandle = !last || candle.open_time !== last.open_time;
             if (!isNewCandle) list[list.length - 1] = candle;
             else list.push(candle);
-            if (list.length > 250) list.splice(0, list.length - 250);
+            if (list.length > 200) list.splice(0, list.length - 200);
             return isNewCandle;
+        }
+
+        function calculateBollinger20(candles) {
+            // Usa os últimos 20 candles fechados (exclui o último candle ainda em formação)
+            const closed = candles.length > 1 ? candles.slice(0, -1) : candles.slice();
+            if (closed.length < 20) return null;
+            const window20 = closed.slice(-20);
+            const sma20 = window20.reduce((acc, c) => acc + c.close, 0) / 20;
+            const variance = window20.reduce((acc, c) => acc + Math.pow(c.close - sma20, 2), 0) / 20;
+            const stdDev = Math.sqrt(variance);
+            return {
+                sma20,
+                upper: sma20 + (2 * stdDev),
+                lower: sma20 - (2 * stdDev),
+                closedCandle: closed[closed.length - 1]
+            };
+        }
+
+        function updateReversalBollingerUI() {
+            const series = isConnected ? reversalCandlesM1 : simCandleM1;
+            const bb = calculateBollinger20(series);
+            const upperEl = document.getElementById('reversal-upper-band');
+            const smaEl = document.getElementById('reversal-sma-band');
+            const lowerEl = document.getElementById('reversal-lower-band');
+            const closeEl = document.getElementById('reversal-last-close');
+            const stateEl = document.getElementById('reversal-bot-state');
+
+            if (!bb) {
+                if (upperEl) upperEl.innerText = '—';
+                if (smaEl) smaEl.innerText = '—';
+                if (lowerEl) lowerEl.innerText = '—';
+                if (closeEl) closeEl.innerText = `Candles 1m: ${Math.max(0, series.length - 1)}/20 fechados`;
+                if (stateEl && !isBotRunning) stateEl.innerText = 'Coletando candles (20)';
+                return;
+            }
+
+            if (upperEl) upperEl.innerText = bb.upper.toFixed(2);
+            if (smaEl) smaEl.innerText = bb.sma20.toFixed(2);
+            if (lowerEl) lowerEl.innerText = bb.lower.toFixed(2);
+            if (closeEl) closeEl.innerText = `Último fechamento: ${bb.closedCandle.close.toFixed(2)}`;
+            if (stateEl && !isBotRunning) {
+                stateEl.innerText = isConnected ? 'Bandas prontas · Aguardando Iniciar' : 'Simulação · Bandas prontas';
+            }
+        }
+
+        function evaluateReversalBollingerEntry() {
+            const series = isConnected ? reversalCandlesM1 : simCandleM1;
+            const bb = calculateBollinger20(series);
+            updateReversalBollingerUI();
+
+            if (!bb || !isBotRunning || isBotPaused || isTradeInProgress || selectedBotStrategy !== 'reversal') {
+                return;
+            }
+
+            const closedCandle = bb.closedCandle;
+            if (closedCandle.open_time && closedCandle.open_time === lastEvaluatedReversalCandleTime) {
+                return;
+            }
+            lastEvaluatedReversalCandleTime = closedCandle.open_time;
+
+            const signalEl = document.getElementById('reversal-signal-status');
+
+            // Reversão com rejeição (pavio) na banda inferior -> CALL
+            if (closedCandle.close <= bb.lower && closedCandle.close > closedCandle.low) {
+                if (signalEl) {
+                    signalEl.innerText = `CALL · Rejeição inferior (${closedCandle.close.toFixed(2)})`;
+                    signalEl.className = 'mt-1 text-xs font-bold text-emerald-400';
+                }
+                addLog(`🔄 REVERSÃO BOLLINGER (CALL)! Fechamento ${closedCandle.close.toFixed(2)} ≤ Inf ${bb.lower.toFixed(2)} com pavio inferior.`, 'GATILHO');
+                playSound('trigger');
+                executeReversalTrade('call', `BB Inf ${bb.lower.toFixed(2)}`);
+            }
+            // Reversão com rejeição (pavio) na banda superior -> PUT
+            else if (closedCandle.close >= bb.upper && closedCandle.close < closedCandle.high) {
+                if (signalEl) {
+                    signalEl.innerText = `PUT · Rejeição superior (${closedCandle.close.toFixed(2)})`;
+                    signalEl.className = 'mt-1 text-xs font-bold text-red-400';
+                }
+                addLog(`🔄 REVERSÃO BOLLINGER (PUT)! Fechamento ${closedCandle.close.toFixed(2)} ≥ Sup ${bb.upper.toFixed(2)} com pavio superior.`, 'GATILHO');
+                playSound('trigger');
+                executeReversalTrade('put', `BB Sup ${bb.upper.toFixed(2)}`);
+            } else {
+                if (signalEl) {
+                    signalEl.innerText = `Sem rejeição nas bandas (${closedCandle.close.toFixed(2)})`;
+                    signalEl.className = 'mt-1 text-xs font-bold text-slate-300';
+                }
+            }
+        }
+
+        function executeReversalTrade(direction, triggerLabel) {
+            isTradeInProgress = true;
+            activeTradeMode = 'reversal';
+            activeTradeDirection = direction;
+            activeTradeTriggerSequence = [triggerLabel];
+            activeTradeIsGale = false;
+            const stakeForTrade = currentStake;
+            activeTradeStake = stakeForTrade;
+
+            const durationRaw = document.getElementById('reversal-duration')?.value || '1|m';
+            const [durationVal, durationUnit] = durationRaw.split('|');
+            const contractType = direction === 'call' ? 'CALL' : 'PUT';
+
+            if (isConnected && ws && ws.readyState === WebSocket.OPEN) {
+                const reqId = requestSequence++;
+                lastBuySentAt = performance.now();
+                try {
+                    ws.send(JSON.stringify({
+                        buy: 1,
+                        price: stakeForTrade,
+                        req_id: reqId,
+                        parameters: {
+                            amount: stakeForTrade,
+                            basis: 'stake',
+                            contract_type: contractType,
+                            currency: 'USD',
+                            duration: Number(durationVal) || 1,
+                            duration_unit: durationUnit || 'm',
+                            underlying_symbol: 'R_100'
+                        }
+                    }));
+                    addLog(`Ordem Reversão enviada (req ${reqId}) | ${contractType} | Stake: $${stakeForTrade.toFixed(2)}`, 'ORDEM');
+                } catch (error) {
+                    isTradeInProgress = false;
+                    activeTradeDirection = null;
+                    activeTradeTriggerSequence = [];
+                    activeTradeIsGale = false;
+                    activeTradeStake = 0;
+                    activeTradeMode = 'digits';
+                    lastBuySentAt = null;
+                    addLog('Não foi possível enviar a ordem de Reversão: ' + String(error.message || error), 'ERRO');
+                }
+            } else {
+                addLog(`Simulação Reversão ${contractType} (${triggerLabel}) - Stake: $${stakeForTrade.toFixed(2)}`, 'ORDEM');
+                document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping inline-block"></span> Executando Reversão ($${stakeForTrade.toFixed(2)})...`;
+                setTimeout(() => {
+                    const isWin = Math.random() >= 0.45;
+                    const payoutRate = 0.85;
+                    const profit = isWin ? (stakeForTrade * payoutRate) : -stakeForTrade;
+                    const exitQuote = simCandleM1.at(-1)?.close?.toFixed(2) || '—';
+                    handleContractResult(isWin, profit, exitQuote, [triggerLabel], direction, false, stakeForTrade, 'reversal');
+                    isTradeInProgress = false;
+                    activeTradeDirection = null;
+                    activeTradeTriggerSequence = [];
+                    activeTradeIsGale = false;
+                    activeTradeStake = 0;
+                    activeTradeMode = 'digits';
+                }, 1200);
+            }
+
+            document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping inline-block"></span> Executando Reversão ($${stakeForTrade.toFixed(2)})...`;
         }
 
         function handleCandleHistory(data) {
@@ -1104,26 +1290,26 @@
                 return;
             }
             const reqId = Number(data.req_id);
-            const granularity = Number(data.echo_req?.granularity || candleRequestGranularity.get(reqId));
+            const granularity = Number(data.echo_req?.granularity || reversalRequestGranularity.get(reqId));
             const candles = Array.isArray(data.candles) ? data.candles.map(normalizeCandle).filter(Boolean) : [];
-            if (granularity === 60) candleM1 = candles;
-            if (granularity === 300) candleM5 = candles;
+            if (granularity === 60) {
+                reversalCandlesM1 = candles;
+                updateReversalBollingerUI();
+            }
             const subscriptionId = data.subscription?.id;
-            if (subscriptionId) candleSubscriptionGranularity.set(subscriptionId, granularity);
-            if (reqId) candleRequestGranularity.delete(reqId);
-            updateCandleMonitor();
+            if (subscriptionId) reversalSubscriptionGranularity.set(subscriptionId, granularity);
+            if (reqId) reversalRequestGranularity.delete(reqId);
         }
 
         function handleOhlcUpdate(data) {
-            const granularity = Number(data.ohlc?.granularity || candleSubscriptionGranularity.get(data.subscription?.id));
+            const granularity = Number(data.ohlc?.granularity || reversalSubscriptionGranularity.get(data.subscription?.id));
             const candle = normalizeCandle(data.ohlc || {});
-            if (granularity === 60) {
-                const newCandle = upsertCandle(candleM1, candle);
-                updateCandleMonitor();
-                if (newCandle && selectedBotStrategy === 'candles') evaluateCandleEntry();
-            } else if (granularity === 300) {
-                upsertCandle(candleM5, candle);
-                updateCandleMonitor();
+            if (granularity === 60 && candle) {
+                const isNewCandle = upsertCandle(reversalCandlesM1, candle);
+                updateReversalBollingerUI();
+                if (isNewCandle && selectedBotStrategy === 'reversal') {
+                    evaluateReversalBollingerEntry();
+                }
             }
         }
 
@@ -1153,7 +1339,6 @@
 
             if (type === 'candles') handleCandleHistory(data);
             if (type === 'ohlc') handleOhlcUpdate(data);
-            if (type === 'proposal' && pendingCandleProposalReqId !== null) handleCandleProposal(data);
 
             if (type === 'buy') {
                 if (lastBuySentAt !== null) {
@@ -1163,7 +1348,6 @@
                 }
                 if (data.error) {
                     addLog(`Erro na compra: ${data.error.message}`, 'ERRO');
-                    if (activeTradeMode === 'candles') document.getElementById('candle-bot-state').innerText = 'Compra recusada · monitorando';
                     isTradeInProgress = false;
                     activeTradeDirection = null;
                     activeTradeTriggerSequence = [];
@@ -1194,12 +1378,25 @@
                         return;
                     }
                     const isWin = profit > 0;
-                    // New API responses removed exit_tick_display_value; use exit_spot when available.
                     const exitValue = String(c.exit_spot ?? c.exit_tick_display_value ?? '');
-                    const parsedExitDigit = parseInt(exitValue.replace(/\D/g, '').slice(-1), 10);
-                    const exitDigit = Number.isFinite(parsedExitDigit) ? parsedExitDigit : '—';
+                    let exitDisplay = '—';
+                    if (activeTradeMode === 'reversal') {
+                        exitDisplay = exitValue || '—';
+                    } else {
+                        const parsedExitDigit = parseInt(exitValue.replace(/\D/g, '').slice(-1), 10);
+                        exitDisplay = Number.isFinite(parsedExitDigit) ? parsedExitDigit : '—';
+                    }
                     if (contractKey) settledContractIds.add(contractKey);
-                    handleContractResult(isWin, profit, exitDigit, activeTradeTriggerSequence.slice(), activeTradeDirection || (c.contract_type === 'DIGITOVER' ? 'over' : 'under'), activeTradeIsGale, activeTradeStake, activeTradeMode);
+                    handleContractResult(
+                        isWin,
+                        profit,
+                        exitDisplay,
+                        activeTradeTriggerSequence.slice(),
+                        activeTradeDirection || (c.contract_type === 'DIGITOVER' ? 'over' : 'under'),
+                        activeTradeIsGale,
+                        activeTradeStake,
+                        activeTradeMode
+                    );
                     isTradeInProgress = false;
                     activeTradeDirection = null;
                     activeTradeTriggerSequence = [];
@@ -1207,301 +1404,6 @@
                     activeTradeStake = 0;
                     activeTradeMode = 'digits';
                 }
-            }
-        }
-
-        function closedCandles(series) {
-            return series.length > 1 ? series.slice(0, -1) : [];
-        }
-
-        function calculateEMA(values, period) {
-            if (values.length < period) return null;
-            const multiplier = 2 / (period + 1);
-            let ema = values.slice(0, period).reduce((sum, value) => sum + value, 0) / period;
-            for (let i = period; i < values.length; i++) ema = (values[i] - ema) * multiplier + ema;
-            return ema;
-        }
-
-        function calculateATR(candles, period = 14) {
-            if (candles.length < period + 1) return null;
-            const ranges = candles.slice(-period).map((candle, index, values) => {
-                const previous = candles[candles.length - period + index - 1];
-                return Math.max(candle.high - candle.low, Math.abs(candle.high - previous.close), Math.abs(candle.low - previous.close));
-            });
-            return ranges.reduce((sum, range) => sum + range, 0) / ranges.length;
-        }
-
-        function calculateRSI(candles, period = 14) {
-            if (candles.length < period + 1) return null;
-            const changes = candles.slice(-period - 1).map(c => c.close);
-            let gains = 0, losses = 0;
-            for (let i = 1; i < changes.length; i++) {
-                const delta = changes[i] - changes[i - 1];
-                if (delta > 0) gains += delta;
-                else losses -= delta;
-            }
-            const averageGain = gains / period;
-            const averageLoss = losses / period;
-            if (averageLoss === 0) return 100;
-            return 100 - (100 / (1 + averageGain / averageLoss));
-        }
-
-        function drawCandleChart(candles) {
-            const canvas = document.getElementById('candle-price-chart');
-            if (!canvas) return;
-            const width = canvas.clientWidth;
-            const height = canvas.clientHeight;
-            if (width < 10 || height < 10) return;
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = Math.round(width * dpr);
-            canvas.height = Math.round(height * dpr);
-            const ctx = canvas.getContext('2d');
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, width, height);
-            ctx.fillStyle = '#020617';
-            ctx.fillRect(0, 0, width, height);
-            const data = candles.slice(-40);
-            if (!data.length) {
-                ctx.fillStyle = '#64748b';
-                ctx.font = '12px sans-serif';
-                ctx.fillText('Aguardando candles de 1 minuto...', 14, 24);
-                return;
-            }
-            const minPrice = Math.min(...data.map(c => c.low));
-            const maxPrice = Math.max(...data.map(c => c.high));
-            const spread = maxPrice - minPrice || 1;
-            const pad = { top: 14, right: 12, bottom: 12, left: 12 };
-            const chartHeight = height - pad.top - pad.bottom;
-            const xStep = (width - pad.left - pad.right) / data.length;
-            const y = price => pad.top + ((maxPrice - price) / spread) * chartHeight;
-            ctx.strokeStyle = 'rgba(71,85,105,.28)';
-            ctx.lineWidth = 1;
-            for (let i = 1; i <= 4; i++) {
-                const gy = pad.top + (chartHeight * i / 5);
-                ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(width - pad.right, gy); ctx.stroke();
-            }
-            data.forEach((candle, index) => {
-                const x = pad.left + xStep * index + xStep / 2;
-                const rising = candle.close >= candle.open;
-                const color = rising ? '#00e676' : '#ff3d71';
-                const bodyTop = Math.min(y(candle.open), y(candle.close));
-                const bodyHeight = Math.max(2, Math.abs(y(candle.open) - y(candle.close)));
-                ctx.strokeStyle = color;
-                ctx.fillStyle = color;
-                ctx.lineWidth = 1.2;
-                ctx.beginPath(); ctx.moveTo(x, y(candle.high)); ctx.lineTo(x, y(candle.low)); ctx.stroke();
-                ctx.fillRect(x - Math.max(1.5, xStep * 0.28), bodyTop, Math.max(3, xStep * 0.56), bodyHeight);
-            });
-            if (data.length >= 20) {
-                const closes = candles.map(c => c.close);
-                const multiplier = 2 / 21;
-                let ema = closes.slice(0, 20).reduce((sum, value) => sum + value, 0) / 20;
-                const emaValues = Array(19).fill(null);
-                emaValues.push(ema);
-                for (let i = 20; i < closes.length; i++) {
-                    ema = (closes[i] - ema) * multiplier + ema;
-                    emaValues.push(ema);
-                }
-                const startIndex = candles.length - data.length;
-                const visibleEma = data.map((_, index) => emaValues[startIndex + index]);
-                ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.5; ctx.beginPath();
-                visibleEma.forEach((value, index) => {
-                    if (!Number.isFinite(value)) return;
-                    const x = pad.left + xStep * index + xStep / 2;
-                    if (index === 0 || !Number.isFinite(visibleEma[index - 1])) ctx.moveTo(x, y(value)); else ctx.lineTo(x, y(value));
-                });
-                ctx.stroke();
-            }
-        }
-
-        function updateCandleMonitor() {
-            const m1 = closedCandles(candleM1);
-            const m5 = closedCandles(candleM5);
-            drawCandleChart(m1);
-            const state = document.getElementById('candle-bot-state');
-            if (m1.length < 25 || m5.length < 55) {
-                document.getElementById('candle-trend-status').innerText = 'Carregando histórico...';
-                document.getElementById('candle-ema-status').innerText = `Candles 1m: ${m1.length}/25 · 5m: ${m5.length}/55`;
-                if (!isBotRunning) state.innerText = 'Aguardando histórico suficiente';
-                return;
-            }
-            const closes5 = m5.map(c => c.close);
-            const ema20 = calculateEMA(closes5, 20);
-            const ema50 = calculateEMA(closes5, 50);
-            const lastClose = m5[m5.length - 1].close;
-            const up = ema20 > ema50 && lastClose > ema20;
-            const down = ema20 < ema50 && lastClose < ema20;
-            document.getElementById('candle-trend-status').innerText = up ? 'ALTA · prioriza CALL' : down ? 'BAIXA · prioriza PUT' : 'LATERAL · sem entrada';
-            document.getElementById('candle-trend-status').className = `mt-1 text-sm font-bold ${up ? 'text-emerald-400' : down ? 'text-red-400' : 'text-slate-300'}`;
-            document.getElementById('candle-ema-status').innerText = `EMA20 ${ema20.toFixed(2)} · EMA50 ${ema50.toFixed(2)} · ${m5.length} candles 5m`;
-            if (!isBotRunning) state.innerText = 'Histórico pronto · aguardando iniciar';
-        }
-
-        function saoPauloDateKey() {
-            const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-            const value = Object.fromEntries(parts.map(part => [part.type, part.value]));
-            return `${value.year}-${value.month}-${value.day}`;
-        }
-
-        function loadCandleDailyState() {
-            const date = saoPauloDateKey();
-            const accountId = connectedAccountId || 'no-account';
-            const key = `candleBotDaily:${accountId}:${date}`;
-            try {
-                const saved = JSON.parse(localStorage.getItem(key) || 'null');
-                candleDailyState = saved && saved.date === date && saved.accountId === accountId
-                    ? { ...saved, key }
-                    : { date, accountId, key, pnl: 0, wins: 0, losses: 0, stopped: false };
-            } catch {
-                candleDailyState = { date, accountId, key, pnl: 0, wins: 0, losses: 0, stopped: false };
-            }
-            return candleDailyState;
-        }
-
-        function saveCandleDailyState() {
-            if (!candleDailyState) return;
-            try { localStorage.setItem(candleDailyState.key, JSON.stringify(candleDailyState)); }
-            catch { addLog('Não foi possível salvar os limites diários deste robô no navegador.', 'AVISO'); }
-        }
-
-        function evaluateCandleEntry() {
-            if (!isBotRunning || isBotPaused || isTradeInProgress || selectedBotStrategy !== 'candles') return;
-            const m1 = closedCandles(candleM1);
-            const m5 = closedCandles(candleM5);
-            if (m1.length < 55 || m5.length < 55) return;
-            const confirmation = m1[m1.length - 1];
-            if (confirmation.open_time === lastEvaluatedM1OpenTime) return;
-            lastEvaluatedM1OpenTime = confirmation.open_time;
-
-            const closes5 = m5.map(c => c.close);
-            const ema20M5 = calculateEMA(closes5, 20);
-            const ema50M5 = calculateEMA(closes5, 50);
-            const trendClose = m5[m5.length - 1].close;
-            const upTrend = ema20M5 > ema50M5 && trendClose > ema20M5;
-            const downTrend = ema20M5 < ema50M5 && trendClose < ema20M5;
-            const entryCloses = m1.map(c => c.close);
-            const ema20M1 = calculateEMA(entryCloses, 20);
-            const atr = calculateATR(m1, 14);
-            const rsi = calculateRSI(m1, 14);
-            const pullback = m1[m1.length - 2];
-            if (!atr || !ema20M1 || rsi === null) return;
-            const rangeOkay = confirmation.high - confirmation.low <= atr * 1.5;
-            const longSetup = upTrend && pullback.close < pullback.open && pullback.low <= ema20M1 + atr * 0.2
-                && confirmation.close > confirmation.open && confirmation.close > pullback.high
-                && rsi >= 52 && rsi <= 68 && rangeOkay;
-            const shortSetup = downTrend && pullback.close > pullback.open && pullback.high >= ema20M1 - atr * 0.2
-                && confirmation.close < confirmation.open && confirmation.close < pullback.low
-                && rsi >= 32 && rsi <= 48 && rangeOkay;
-
-            if (longSetup) {
-                document.getElementById('candle-signal-status').innerText = `CALL confirmado · RSI ${rsi.toFixed(0)}`;
-                document.getElementById('candle-signal-status').className = 'mt-1 text-sm font-bold text-emerald-400';
-                addLog(`Sinal de alta confirmado no fechamento do candle. RSI ${rsi.toFixed(1)}.`, 'GATILHO');
-                requestCandleProposal('call');
-            } else if (shortSetup) {
-                document.getElementById('candle-signal-status').innerText = `PUT confirmado · RSI ${rsi.toFixed(0)}`;
-                document.getElementById('candle-signal-status').className = 'mt-1 text-sm font-bold text-red-400';
-                addLog(`Sinal de baixa confirmado no fechamento do candle. RSI ${rsi.toFixed(1)}.`, 'GATILHO');
-                requestCandleProposal('put');
-            } else {
-                document.getElementById('candle-signal-status').innerText = `Sem confirmação · RSI ${rsi.toFixed(0)}`;
-                document.getElementById('candle-signal-status').className = 'mt-1 text-sm font-bold text-slate-300';
-            }
-        }
-
-        function requestCandleProposal(direction) {
-            if (!isConnected || !ws || ws.readyState !== WebSocket.OPEN || isTradeInProgress) return;
-            const daily = loadCandleDailyState();
-            const dailyLossLimit = Math.max(1, Number(document.getElementById('candle-daily-loss').value) || 10);
-            const dailyTarget = Math.max(1, Number(document.getElementById('candle-daily-target').value) || 10);
-            if (daily.stopped || daily.pnl <= -dailyLossLimit || daily.pnl >= dailyTarget) {
-                document.getElementById('candle-bot-state').innerText = 'Limite diário atingido';
-                stopBot();
-                return;
-            }
-            const stake = Math.max(1, Number(document.getElementById('candle-stake').value) || 10);
-            if (stake > dailyLossLimit + daily.pnl) {
-                document.getElementById('candle-bot-state').innerText = 'Aposta acima do risco diário restante';
-                showToast('A aposta excede o limite de perda restante para hoje.', 'warning');
-                stopBot();
-                return;
-            }
-            isTradeInProgress = true;
-            activeTradeMode = 'candles';
-            activeTradeDirection = direction;
-            activeTradeStake = stake;
-            activeTradeTriggerSequence = [];
-            activeTradeIsGale = false;
-            currentStake = stake;
-            pendingCandleProposalReqId = requestSequence++;
-            document.getElementById('candle-payout-status').innerText = 'Consultando proposta...';
-            try {
-                ws.send(JSON.stringify({
-                    proposal: 1,
-                    amount: stake,
-                    basis: 'stake',
-                    contract_type: direction === 'call' ? 'CALL' : 'PUT',
-                    currency: 'USD',
-                    duration: 1,
-                    duration_unit: 'm',
-                    underlying_symbol: 'R_100',
-                    req_id: pendingCandleProposalReqId
-                }));
-            } catch (error) {
-                clearPendingCandleProposal();
-                addLog('Não foi possível consultar o pagamento: ' + String(error.message || error), 'ERRO');
-            }
-        }
-
-        function clearPendingCandleProposal() {
-            pendingCandleProposalReqId = null;
-            isTradeInProgress = false;
-            activeTradeDirection = null;
-            activeTradeIsGale = false;
-            activeTradeMode = 'digits';
-            activeTradeStake = 0;
-            document.getElementById('candle-bot-state').innerText = 'Monitorando próximo fechamento';
-        }
-
-        function handleCandleProposal(data) {
-            const responseReqId = Number(data.req_id ?? data.echo_req?.req_id);
-            if (Number.isFinite(responseReqId) && responseReqId !== pendingCandleProposalReqId) return;
-            pendingCandleProposalReqId = null;
-            if (data.error || !data.proposal?.id) {
-                const message = data.error?.message || 'A Deriv não retornou uma proposta utilizável.';
-                addLog('Proposta de candle recusada: ' + message, 'AVISO');
-                document.getElementById('candle-payout-status').innerText = 'Sem proposta disponível';
-                clearPendingCandleProposal();
-                return;
-            }
-            const proposal = data.proposal;
-            const askPrice = Number(proposal.ask_price);
-            const payout = Number(proposal.payout);
-            const minReturn = Math.max(60, Number(document.getElementById('candle-min-return').value) || 60);
-            const profitPercent = Number.isFinite(askPrice) && askPrice > 0 && Number.isFinite(payout)
-                ? ((payout - askPrice) / askPrice) * 100
-                : NaN;
-            if (!Number.isFinite(profitPercent) || profitPercent < minReturn) {
-                document.getElementById('candle-payout-status').innerText = Number.isFinite(profitPercent)
-                    ? `+${profitPercent.toFixed(1)}% · abaixo do mínimo`
-                    : 'Pagamento não informado · entrada ignorada';
-                addLog(Number.isFinite(profitPercent)
-                    ? `Entrada ignorada: lucro potencial de ${profitPercent.toFixed(1)}%, abaixo do mínimo de ${minReturn}%.`
-                    : 'Entrada ignorada: a proposta não informou preço e pagamento válidos.', 'AVISO');
-                clearPendingCandleProposal();
-                return;
-            }
-            document.getElementById('candle-payout-status').innerText = `+${profitPercent.toFixed(1)}% · aprovado`;
-            document.getElementById('candle-bot-state').innerText = 'Pagamento aprovado · enviando ordem';
-            const buyReqId = requestSequence++;
-            lastBuySentAt = performance.now();
-            try {
-                ws.send(JSON.stringify({ buy: proposal.id, price: askPrice, req_id: buyReqId }));
-                addLog(`Proposta aprovada: lucro potencial de ${profitPercent.toFixed(1)}%. Enviando ${activeTradeDirection.toUpperCase()} de US$ ${activeTradeStake.toFixed(2)}.`, 'ORDEM');
-            } catch (error) {
-                lastBuySentAt = null;
-                clearPendingCandleProposal();
-                addLog('Não foi possível enviar a ordem: ' + String(error.message || error), 'ERRO');
             }
         }
 
@@ -1535,10 +1437,50 @@
         function startDemoSimulation() {
             if (simInterval) clearInterval(simInterval);
             let price = 1250.00;
+            simCandleM1 = [];
+            simTickCount = 0;
+
+            // Seed initial candles for Bollinger simulation
+            for (let c = 0; c < 25; c++) {
+                const open = price;
+                const delta = (Math.sin(c * 0.7) * 1.6) + ((Math.random() - 0.5) * 1.1);
+                const close = parseFloat((open + delta).toFixed(2));
+                const high = parseFloat((Math.max(open, close) + Math.random() * 0.8).toFixed(2));
+                const low = parseFloat((Math.min(open, close) - Math.random() * 0.8).toFixed(2));
+                simCandleM1.push({ open_time: 1700000000 + (c * 60), open, high, low, close });
+                price = close;
+            }
+            updateReversalBollingerUI();
 
             simInterval = setInterval(() => {
                 const delta = (Math.random() - 0.49) * 1.8;
                 price = parseFloat((price + delta).toFixed(2));
+                simTickCount++;
+
+                // Every 5 simulated ticks, close a simulated candle and evaluate Bollinger reversal
+                const currentCandle = simCandleM1[simCandleM1.length - 1];
+                if (currentCandle) {
+                    currentCandle.close = price;
+                    currentCandle.high = Math.max(currentCandle.high, price);
+                    currentCandle.low = Math.min(currentCandle.low, price);
+                }
+
+                if (simTickCount % 5 === 0) {
+                    const nextOpenTime = (currentCandle?.open_time || 1700000000) + 60;
+                    const nextOpen = price;
+                    simCandleM1.push({
+                        open_time: nextOpenTime,
+                        open: nextOpen,
+                        high: nextOpen,
+                        low: nextOpen,
+                        close: nextOpen
+                    });
+                    if (simCandleM1.length > 100) simCandleM1.shift();
+                    if (selectedBotStrategy === 'reversal') {
+                        evaluateReversalBollingerEntry();
+                    }
+                }
+
                 processTick(price);
             }, 1000);
         }
@@ -1560,16 +1502,14 @@
             addLog(`Gatilhos configurados para ${requiredTriggerTicks} ticks consecutivos: baixos (0–2) ou altos (7–9).`, 'SISTEMA');
         }
 
-        // --- TICK PROCESSOR & EXHAUSTION TRIGGER (2, 3 OR 4 TICKS) ---
+        // --- TICK PROCESSOR & DIGITS TRIGGER (2, 3 OR 4 TICKS) ---
         function processTick(price) {
             const digitStr = price.toFixed(2);
             const lastDigit = parseInt(digitStr.charAt(digitStr.length - 1));
 
-            // Memory Push
             last25Digits.push(lastDigit);
             if (last25Digits.length > 25) last25Digits.shift();
 
-            // Two mirrored triggers: low digits buy DIGITOVER 2; high digits buy DIGITUNDER 7.
             const requiredCount = requiredTriggerTicks;
             if (selectedBotStrategy === 'digits' && [7, 8, 9].includes(lastDigit)) {
                 highDigitSequence.push(lastDigit);
@@ -1586,7 +1526,6 @@
                 lowTriggerLogged = false;
             }
 
-            // After a loss, the next available tick triggers the same contract type with the increased stake.
             if (selectedBotStrategy === 'digits' && isBotRunning && !isBotPaused && !isTradeInProgress && pendingGaleDirection) {
                 const galeDirection = pendingGaleDirection;
                 pendingGaleDirection = null;
@@ -1618,7 +1557,6 @@
                 }
             }
 
-            // Update displays after evaluating and dispatching the signal.
             document.getElementById('live-tick-price').innerText = price.toFixed(2);
             const bigDigitEl = document.getElementById('big-last-digit');
             bigDigitEl.innerText = lastDigit;
@@ -1659,7 +1597,6 @@
                 card.classList.add('glow-amber');
             }
 
-            // Update only the selected number of LED slots.
             for (let i = 0; i < 4; i++) {
                 const slot = document.getElementById(`slot-${i}`);
                 const slotVal = document.getElementById(`slot-val-${i}`);
@@ -1690,8 +1627,8 @@
             last25Digits.forEach((digit, idx) => {
                 const pill = document.createElement('div');
                 const isWinDigit = digit <= 6;
-                const bgClass = isWinDigit 
-                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400' 
+                const bgClass = isWinDigit
+                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
                     : 'bg-red-500/20 border-red-500/40 text-red-400 font-black';
 
                 pill.className = `min-w-[28px] h-8 rounded-lg border ${bgClass} flex items-center justify-center font-mono text-xs font-bold transition transform hover:scale-110`;
@@ -1755,7 +1692,6 @@
             const stakeForTrade = currentStake;
             activeTradeStake = stakeForTrade;
             if (isConnected && ws) {
-                // Send immediately; log the round-trip time when the server replies.
                 const reqId = requestSequence++;
                 lastBuySentAt = performance.now();
                 try {
@@ -1787,14 +1723,13 @@
             } else {
                 addLog(`Simulação ${contractType} (${directionLabel})${isGale ? ' | GALE' : ''} - Stake: $${stakeForTrade.toFixed(2)}`, 'ORDEM');
                 document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping inline-block"></span> Executando Simulação ($${currentStake.toFixed(2)})...`;
-                // Both barriers cover seven winning digits on the last decimal place.
                 setTimeout(() => {
                     const simulatedDigit = Math.floor(Math.random() * 10);
                     const isWin = direction === 'over' ? simulatedDigit > 2 : simulatedDigit < 7;
-                    const payoutRate = 0.428; // Approximate demo payout for these symmetric barriers.
+                    const payoutRate = 0.428;
                     const profit = isWin ? (stakeForTrade * payoutRate) : -stakeForTrade;
 
-                    handleContractResult(isWin, profit, simulatedDigit, triggerSeq, direction, isGale, stakeForTrade);
+                    handleContractResult(isWin, profit, simulatedDigit, triggerSeq, direction, isGale, stakeForTrade, 'digits');
                     isTradeInProgress = false;
                     activeTradeDirection = null;
                     activeTradeTriggerSequence = [];
@@ -1807,7 +1742,9 @@
 
         // --- CONTRACT RESULT & MONEY MANAGEMENT ---
         function handleContractResult(isWin, profit, resultDigit, triggerSeq = [], direction = activeTradeDirection || 'under', isGale = activeTradeIsGale, tradeStake = activeTradeStake || currentStake, tradeMode = activeTradeMode) {
-            const initialStakeConfig = parseFloat(document.getElementById('initial-stake').value) || 1.00;
+            const initialStakeConfig = tradeMode === 'reversal'
+                ? (Math.max(0.35, parseFloat(document.getElementById('reversal-stake')?.value) || 1.00))
+                : (parseFloat(document.getElementById('initial-stake').value) || 1.00);
             const targetWins = parseInt(document.getElementById('target-wins').value) || 3;
             const stopWin = parseFloat(document.getElementById('stop-win').value) || 10;
             const stopLoss = parseFloat(document.getElementById('stop-loss').value) || 15;
@@ -1815,7 +1752,6 @@
             const rawMaxGales = parseInt(document.getElementById('max-martingale').value, 10);
             const maxGales = Number.isNaN(rawMaxGales) ? 3 : Math.max(0, rawMaxGales);
 
-            // Ignore any partial trigger sequence accumulated while the contract was open.
             highDigitSequence = [];
             lowDigitSequence = [];
             highTriggerLogged = false;
@@ -1828,24 +1764,25 @@
             if (isWin) {
                 wins++;
                 streak = streak >= 0 ? streak + 1 : 1;
-                addLog(`VITÓRIA! Dígito Saído: ${resultDigit} | Lucro: +$${profit.toFixed(2)}`, 'WIN');
-                showToast(`WIN! Dígito ${resultDigit} (+$${profit.toFixed(2)})`, 'success');
+                addLog(`VITÓRIA! Saída: ${resultDigit} | Lucro: +$${profit.toFixed(2)}`, 'WIN');
+                showToast(`WIN! (+$${profit.toFixed(2)})`, 'success');
                 playSound('win');
 
-                // Reset Martingale
                 martingaleStep = 0;
-                currentStake = tradeMode === 'candles' ? (Number(document.getElementById('candle-stake').value) || 10) : initialStakeConfig;
+                currentStake = initialStakeConfig;
                 pendingGaleDirection = null;
             } else {
                 losses++;
                 streak = streak <= 0 ? streak - 1 : -1;
-                addLog(`DERROTA! Dígito Saído: ${resultDigit} | Perda: -$${Math.abs(profit).toFixed(2)}`, 'LOSS');
-                showToast(`LOSS! Dígito ${resultDigit} (-$${Math.abs(profit).toFixed(2)})`, 'danger');
+                addLog(`DERROTA! Saída: ${resultDigit} | Perda: -$${Math.abs(profit).toFixed(2)}`, 'LOSS');
+                showToast(`LOSS! (-$${Math.abs(profit).toFixed(2)})`, 'danger');
                 playSound('loss');
 
-                if (tradeMode === 'candles') {
+                if (tradeMode === 'reversal') {
+                    // Bot 3 (Bollinger Reversão) trabalha sem Martingale conforme configuração original
                     pendingGaleDirection = null;
-                    addLog('Bot de candles sem gale: a gestão diária vai encerrar as entradas de hoje.', 'SISTEMA');
+                    martingaleStep = 0;
+                    currentStake = initialStakeConfig;
                 } else {
                     if (martingaleStep >= maxGales) {
                         pendingGaleDirection = null;
@@ -1868,34 +1805,9 @@
                 }
             }
 
-            // Add Record to History Table
             addHistoryRecord(triggerSeq, resultDigit, isWin, profit, direction, isGale, tradeStake, tradeMode);
-
-            // Refresh UI Metrics
             updateMetricsUI();
 
-            if (tradeMode === 'candles') {
-                const daily = candleDailyState || loadCandleDailyState();
-                const dailyLossLimit = Math.max(1, Number(document.getElementById('candle-daily-loss').value) || 10);
-                const dailyTarget = Math.max(1, Number(document.getElementById('candle-daily-target').value) || 10);
-                daily.pnl = Number(daily.pnl || 0) + profit;
-                if (isWin) daily.wins = Number(daily.wins || 0) + 1;
-                else daily.losses = Number(daily.losses || 0) + 1;
-                if (!isWin || daily.pnl <= -dailyLossLimit || daily.pnl >= dailyTarget) daily.stopped = true;
-                saveCandleDailyState();
-                document.getElementById('candle-bot-state').innerText = daily.stopped
-                    ? `Limite do dia · P/L US$ ${daily.pnl.toFixed(2)}`
-                    : `P/L de hoje: US$ ${daily.pnl.toFixed(2)} · sem gale`;
-                if (daily.stopped) {
-                    addLog(!isWin
-                        ? `Bot 2 encerrado após uma perda. P/L de hoje: US$ ${daily.pnl.toFixed(2)}.`
-                        : `Meta diária do Bot 2 alcançada. P/L: US$ ${daily.pnl.toFixed(2)}.`, !isWin ? 'LOSS' : 'WIN');
-                    stopBot();
-                    return;
-                }
-            }
-
-            // CHECK TRAVA DE META DIÁRIA (TARGET WINS)
             if (wins >= targetWins) {
                 addLog(`🏆 META DIÁRIA ALCANÇADA (${wins}/${targetWins} Vitórias)! Bot Desligado por Segurança.`, 'WIN');
                 showToast(`META ALCANÇADA! ${wins} Vitórias!`, 'success');
@@ -1904,7 +1816,6 @@
                 return;
             }
 
-            // Check Financial Limits
             if (totalProfit >= stopWin) {
                 addLog(`🎉 STOP WIN ALCANÇADO! Lucro Total: $${totalProfit.toFixed(2)}`, 'WIN');
                 showToast('STOP WIN ALCANÇADO!', 'success');
@@ -1920,9 +1831,13 @@
             }
 
             if (isBotRunning && !isBotPaused) {
-                document.getElementById('bot-status-text').innerHTML = pendingGaleDirection
-                    ? `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse inline-block"></span> Gale pronto: entra no próximo tick`
-                    : `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Monitorando os dois gatilhos...`;
+                if (tradeMode === 'reversal') {
+                    document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse inline-block"></span> Bot 3 · Monitorando Bandas de Bollinger (20, 2)...`;
+                } else {
+                    document.getElementById('bot-status-text').innerHTML = pendingGaleDirection
+                        ? `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse inline-block"></span> Gale pronto: entra no próximo tick`
+                        : `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Monitorando os dois gatilhos...`;
+                }
             }
         }
 
@@ -1945,7 +1860,11 @@
             document.getElementById('stat-losses-count').innerText = `Derrotas: ${losses}`;
             document.getElementById('stat-next-stake').innerText = `$${currentStake.toFixed(2)}`;
             const maxGalesUI = Math.max(0, parseInt(document.getElementById('max-martingale')?.value ?? '3', 10) || 0);
-            document.getElementById('stat-matingale-step').innerText = martingaleStep > 0 ? `Martingale Mão ${martingaleStep}/${maxGalesUI}` : 'Mão Base';
+            if (selectedBotStrategy === 'reversal') {
+                document.getElementById('stat-matingale-step').innerText = 'Sem Martingale (BB)';
+            } else {
+                document.getElementById('stat-matingale-step').innerText = martingaleStep > 0 ? `Martingale Mão ${martingaleStep}/${maxGalesUI}` : 'Mão Base';
+            }
         }
 
         // --- TRADE HISTORY TABLE ---
@@ -1962,11 +1881,15 @@
 
             const time = new Date().toLocaleTimeString();
             const badgeClass = isWin ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-red-500/20 text-red-400 border-red-500/30';
+            const prefix = tradeMode === 'reversal' ? 'BOT 3 · ' : '';
+            const exitColor = tradeMode === 'reversal'
+                ? 'text-slate-200'
+                : (resultDigit <= 6 ? 'text-emerald-400' : 'text-red-400');
 
             row.innerHTML = `
                 <td class="p-2.5 text-slate-400">${time}</td>
-                <td class="p-2.5 text-amber-400 font-bold">${tradeMode === 'candles' ? 'BOT 2 · ' : ''}${isGale ? 'GALE' : (triggerSeq.length ? '[' + triggerSeq.join(', ') + ']' : 'Sinal')} · ${directionText(direction)}</td>
-                <td class="p-2.5 font-bold ${resultDigit <= 6 ? 'text-emerald-400' : 'text-red-400'}">${resultDigit}</td>
+                <td class="p-2.5 text-amber-400 font-bold">${prefix}${isGale ? 'GALE' : (triggerSeq.length ? '[' + triggerSeq.join(', ') + ']' : 'Sinal')} · ${directionText(direction)}</td>
+                <td class="p-2.5 font-bold ${exitColor}">${resultDigit}</td>
                 <td class="p-2.5 text-slate-300">$${tradeStake.toFixed(2)}</td>
                 <td class="p-2.5 font-bold ${isWin ? 'text-emerald-400' : 'text-red-400'}">${profit >= 0 ? '+' : ''}$${profit.toFixed(2)}</td>
                 <td class="p-2.5"><span class="px-2 py-0.5 text-[10px] font-extrabold rounded border ${badgeClass}">${isWin ? 'WIN' : 'LOSS'}</span></td>
@@ -1981,31 +1904,23 @@
                 showToast('Aguarde a operação atual encerrar antes de iniciar o bot.', 'warning');
                 return;
             }
-            if (selectedBotStrategy === 'candles') {
-                if (!isConnected || !ws || isDemoMode) {
-                    showToast('Conecte a API da Deriv em uma conta Demo para iniciar o Bot 2.', 'warning');
-                    return;
-                }
-                if (connectedAccountMode === 'real' && !confirm('O Bot 2 é novo e precisa ser validado primeiro em Demo. Você está conectado a uma conta REAL. Deseja continuar mesmo assim?')) return;
-                if (candleM1.length < 56 || candleM5.length < 56) {
-                    showToast('Aguarde o carregamento do histórico de candles de 1 e 5 minutos.', 'warning');
-                    return;
-                }
-                const daily = loadCandleDailyState();
-                const dailyLossLimit = Number(document.getElementById('candle-daily-loss').value) || 10;
-                const dailyTarget = Number(document.getElementById('candle-daily-target').value) || 10;
-                if (daily.stopped || daily.pnl <= -dailyLossLimit || daily.pnl >= dailyTarget) {
-                    showToast(`Limite diário do Bot 2 já atingido (P/L US$ ${daily.pnl.toFixed(2)}).`, 'warning');
-                    return;
-                }
-                pendingGaleDirection = null;
-                currentStake = Math.max(1, Number(document.getElementById('candle-stake').value) || 10);
+
+            if (selectedBotStrategy === 'reversal') {
+                syncReversalStake();
+                currentStake = Math.max(0.35, parseFloat(document.getElementById('reversal-stake')?.value) || 1.00);
                 martingaleStep = 0;
+                pendingGaleDirection = null;
+                const series = isConnected ? reversalCandlesM1 : simCandleM1;
+                lastEvaluatedReversalCandleTime = series.length > 1 ? series[series.length - 2]?.open_time ?? null : null;
+                if (isConnected && ws && ws.readyState === WebSocket.OPEN && reversalCandlesM1.length === 0) {
+                    subscribeReversalCandles(ws, 60, 60);
+                }
             } else {
                 pendingGaleDirection = null;
                 currentStake = parseFloat(document.getElementById('initial-stake').value) || 1.00;
                 martingaleStep = 0;
             }
+
             isBotRunning = true;
             isBotPaused = false;
             highDigitSequence = [];
@@ -2014,7 +1929,14 @@
             lowTriggerLogged = false;
             document.getElementById('trigger-count-select').disabled = true;
             document.getElementById('trigger-count-select').classList.add('opacity-50', 'cursor-not-allowed');
+            if (document.getElementById('reversal-stake')) {
+                document.getElementById('reversal-stake').disabled = selectedBotStrategy === 'reversal';
+            }
+            if (document.getElementById('reversal-duration')) {
+                document.getElementById('reversal-duration').disabled = selectedBotStrategy === 'reversal';
+            }
             updateTriggerUI(requiredTriggerTicks);
+            updateMetricsUI();
 
             document.getElementById('btn-start').disabled = true;
             document.getElementById('btn-start').className = 'px-6 py-3 rounded-xl font-black text-xs bg-slate-800 text-slate-500 cursor-not-allowed uppercase tracking-wide';
@@ -2025,19 +1947,14 @@
             document.getElementById('btn-stop').disabled = false;
             document.getElementById('btn-stop').className = 'px-4 py-3 rounded-xl font-bold text-xs bg-red-600 hover:bg-red-500 text-white transition flex items-center gap-2 cursor-pointer';
 
-            document.getElementById('bot-status-text').innerHTML = selectedBotStrategy === 'candles'
-                ? `<span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse inline-block"></span> Bot 2 ativo · sem gale · US$ ${currentStake.toFixed(2)}`
-                : `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Monitorando os dois gatilhos (${requiredTriggerTicks} ticks)...`;
-
             const targetWins = document.getElementById('target-wins').value;
-            ['candle-stake', 'candle-daily-loss', 'candle-daily-target', 'candle-min-return'].forEach(id => {
-                document.getElementById(id).disabled = selectedBotStrategy === 'candles';
-            });
-            if (selectedBotStrategy === 'candles') {
-                lastEvaluatedM1OpenTime = closedCandles(candleM1).at(-1)?.open_time ?? null;
-                document.getElementById('candle-bot-state').innerText = `Ativo · P/L de hoje US$ ${Number(candleDailyState.pnl).toFixed(2)}`;
-                addLog(`Bot 2 iniciado: EMA 20/50 (5m), retração e confirmação (1m), CALL/PUT apenas com lucro potencial ≥ ${document.getElementById('candle-min-return').value}% . Sem gale; uma perda encerra o dia.`, 'SISTEMA');
+            if (selectedBotStrategy === 'reversal') {
+                document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse inline-block"></span> Bot 3 · Monitorando Bandas de Bollinger (20, 2) · $${currentStake.toFixed(2)}`;
+                const revState = document.getElementById('reversal-bot-state');
+                if (revState) revState.innerText = 'Ativo · Monitorando reversão';
+                addLog(`Bot 3 · Reversão Bollinger (20, 2) INICIADO! Entrada: $${currentStake.toFixed(2)} (sem Martingale). Meta: ${targetWins} vitórias.`, 'SISTEMA');
             } else {
+                document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Monitorando os dois gatilhos (${requiredTriggerTicks} ticks)...`;
                 addLog(`Bot INICIADO! Aguardando gatilho de ${requiredTriggerTicks} ticks: baixos (0–2 → Acima de 2) ou altos (7–9 → Abaixo de 7). Meta: ${targetWins} vitórias.`, 'SISTEMA');
             }
             showToast('Bot Ativado com Sucesso!', 'success');
@@ -2054,8 +1971,8 @@
                 addLog('Bot PAUSADO.', 'SISTEMA');
             } else {
                 btn.innerHTML = `<i class="fa-solid fa-pause"></i> Pausar`;
-                document.getElementById('bot-status-text').innerHTML = selectedBotStrategy === 'candles'
-                    ? `<span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse inline-block"></span> Bot 2 ativo · aguardando candles...`
+                document.getElementById('bot-status-text').innerHTML = selectedBotStrategy === 'reversal'
+                    ? `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse inline-block"></span> Bot 3 · Monitorando Bandas de Bollinger (20, 2)...`
                     : `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Monitorando os dois gatilhos...`;
                 addLog('Bot RETOMADO.', 'SISTEMA');
             }
@@ -2065,14 +1982,18 @@
             isBotRunning = false;
             isBotPaused = false;
             pendingGaleDirection = null;
-            if (pendingCandleProposalReqId !== null) clearPendingCandleProposal();
-            ['candle-stake', 'candle-daily-loss', 'candle-daily-target', 'candle-min-return'].forEach(id => {
-                document.getElementById(id).disabled = false;
-            });
+
+            if (document.getElementById('reversal-stake')) {
+                document.getElementById('reversal-stake').disabled = false;
+            }
+            if (document.getElementById('reversal-duration')) {
+                document.getElementById('reversal-duration').disabled = false;
+            }
+
             const triggerSelector = document.getElementById('trigger-count-select');
-            triggerSelector.disabled = selectedBotStrategy === 'candles';
-            triggerSelector.classList.toggle('opacity-50', selectedBotStrategy === 'candles');
-            triggerSelector.classList.toggle('cursor-not-allowed', selectedBotStrategy === 'candles');
+            triggerSelector.disabled = selectedBotStrategy !== 'digits';
+            triggerSelector.classList.toggle('opacity-50', triggerSelector.disabled);
+            triggerSelector.classList.toggle('cursor-not-allowed', triggerSelector.disabled);
 
             document.getElementById('btn-start').disabled = false;
             document.getElementById('btn-start').className = 'px-6 py-3 rounded-xl font-black text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition flex items-center gap-2 uppercase tracking-wide cursor-pointer';
@@ -2085,6 +2006,7 @@
             document.getElementById('btn-stop').className = 'px-4 py-3 rounded-xl font-bold text-xs bg-red-600/30 text-red-500 border border-red-600/40 cursor-not-allowed';
 
             document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span> Desativado / Aguardando`;
+            updateReversalBollingerUI();
 
             addLog('Bot PARADO.', 'SISTEMA');
         }
