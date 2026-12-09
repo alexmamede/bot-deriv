@@ -277,6 +277,7 @@
                             <input type="number" id="max-martingale" min="0" max="20" step="1" value="3" title="Quantidade máxima de gales antes de estopar" class="w-full bg-slate-900 border border-borderBg rounded-xl px-3 py-2 text-xs text-amber-400 font-mono font-bold focus:outline-none focus:border-amber-500">
                         </div>
                     </div>
+                    <p id="martingale-mode-hint" class="text-[10px] text-slate-500">No Bot 3 (Reversão), o Gale entra no próximo sinal confirmado calculado para recuperar a perda acumulada + o lucro da mão base.</p>
 
                     <div>
                         <label class="block text-xs text-amber-400 font-bold mb-1 flex justify-between">
@@ -416,25 +417,43 @@
                 </div>
             </div>
 
-            <!-- BOT 3 · REVERSÃO BOLLINGER CARD -->
+            <!-- BOT 3 · REVERSÃO BOLLINGER + REAL-TIME CANDLE CHART CARD -->
             <div id="reversal-monitor-card" class="hidden bg-cardBg border border-borderBg rounded-2xl p-5 shadow-xl relative overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <div>
                         <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                            <i class="fa-solid fa-arrows-rotate text-purple-400"></i> Bot 3 · Reversão Bollinger (20, 2)
+                            <i class="fa-solid fa-arrows-rotate text-purple-400"></i> Bot 3 · Reversão Bollinger (20, 2) + Gráfico Tempo Real
                         </h3>
-                        <p class="text-[10px] text-slate-400 mt-0.5">Ativo: Volatility 100 Index (R_100) · Candles 1 min · Rejeição de pavio nas bandas</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">R_100 · Candles 1 min · Gale no próximo sinal confirmado (recupera perda acumulada + lucro da mão base)</p>
                     </div>
                     <span id="reversal-bot-state" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
                         Aguardando candles
                     </span>
                 </div>
 
+                <!-- Real-Time Candle Chart Canvas -->
+                <div class="rounded-xl bg-slate-950/90 border border-borderBg p-3 mb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[10px] text-slate-400">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-red-400 inline-block"></span> Banda Sup. (2σ)</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span> SMA 20</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span> Banda Inf. (-2σ)</span>
+                            <span class="flex items-center gap-1 text-emerald-300 font-bold">▲ CALL</span>
+                            <span class="flex items-center gap-1 text-red-300 font-bold">▼ PUT</span>
+                        </div>
+                        <span id="reversal-chart-telemetry" class="font-mono text-slate-300">Z-Score: — | RSI(14): — | Pavio: —</span>
+                    </div>
+                    <div class="relative w-full h-56">
+                        <canvas id="reversalCandleCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bollinger Levels & Statistical Readout -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div class="rounded-xl bg-slate-900/80 border border-borderBg p-3">
                         <div class="text-[10px] text-slate-500 uppercase">Banda Superior (PUT)</div>
                         <div id="reversal-upper-band" class="mt-1 text-sm font-mono font-bold text-red-400">—</div>
-                        <div class="mt-1 text-[10px] text-slate-500">Fechamento ≥ Banda Sup. com pavio superior</div>
+                        <div class="mt-1 text-[10px] text-slate-500">Fechamento ≥ Sup. + rejeição superior</div>
                     </div>
                     <div class="rounded-xl bg-slate-900/80 border border-borderBg p-3">
                         <div class="text-[10px] text-slate-500 uppercase">Média Móvel (SMA 20)</div>
@@ -444,27 +463,48 @@
                     <div class="rounded-xl bg-slate-900/80 border border-borderBg p-3">
                         <div class="text-[10px] text-slate-500 uppercase">Banda Inferior (CALL)</div>
                         <div id="reversal-lower-band" class="mt-1 text-sm font-mono font-bold text-emerald-400">—</div>
-                        <div class="mt-1 text-[10px] text-slate-500">Fechamento ≤ Banda Inf. com pavio inferior</div>
+                        <div class="mt-1 text-[10px] text-slate-500">Fechamento ≤ Inf. + rejeição inferior</div>
                     </div>
                 </div>
 
-                <div class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-2 text-[10px] text-slate-400">
+                <!-- Operational & Statistical Filter Controls -->
+                <div class="mt-4 grid grid-cols-2 md:grid-cols-6 gap-2 text-[10px] text-slate-400">
                     <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2">
-                        Lote / Entrada inicial ($)
+                        Entrada base ($)
                         <input id="reversal-stake" type="number" min="0.35" step="0.35" value="1.00" onchange="syncReversalStake()" class="mt-1 w-full bg-slate-950 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-white font-mono">
                     </label>
                     <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2">
-                        Duração do contrato
+                        Duração
                         <select id="reversal-duration" class="mt-1 w-full bg-slate-950 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-white">
                             <option value="1|t">1 Tick</option>
                             <option value="5|t">5 Ticks</option>
                             <option value="1|m" selected>1 Minuto</option>
                         </select>
                     </label>
-                    <div class="col-span-2 md:col-span-1 rounded-lg bg-slate-900/80 border border-borderBg p-2 flex flex-col justify-center">
-                        <span class="text-[10px] text-slate-500">Sinal / Rejeição</span>
-                        <span id="reversal-signal-status" class="mt-1 text-xs font-bold text-slate-300">Aguardando fechamento de candle</span>
+                    <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2" title="Porcentagem mínima do pavio de rejeição em relação à altura total do candle">
+                        Pavio mín. (%)
+                        <input id="reversal-min-wick" type="number" min="0" max="85" step="5" value="30" class="mt-1 w-full bg-slate-950 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-amber-300 font-mono font-bold">
+                    </label>
+                    <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2" title="Esticamento mínimo em desvios padrão (Z-Score) na máxima/mínima">
+                        Z-Score mín. (σ)
+                        <input id="reversal-min-zscore" type="number" min="1.5" max="3.5" step="0.1" value="2.0" class="mt-1 w-full bg-slate-950 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-cyan-300 font-mono font-bold">
+                    </label>
+                    <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2 flex flex-col justify-between" title="Exige RSI(14) <= 32 para CALL ou >= 68 para PUT">
+                        <span>Filtro RSI (14)</span>
+                        <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-200 font-bold">
+                            <input id="reversal-use-rsi" type="checkbox" class="accent-purple-500 rounded">
+                            <span>32 / 68</span>
+                        </span>
+                    </label>
+                    <div class="rounded-lg bg-slate-900/80 border border-borderBg p-2 flex flex-col justify-center">
+                        <span class="text-[10px] text-slate-500">Ciclo Recuperação</span>
+                        <span id="reversal-cycle-status" class="mt-1 text-xs font-bold text-emerald-300 font-mono">Livre · Base $1.00</span>
                     </div>
+                </div>
+
+                <div class="mt-2.5 rounded-lg bg-slate-900/70 border border-borderBg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span class="text-slate-400">Status do Sinal: <strong id="reversal-signal-status" class="text-slate-200">Aguardando fechamento de candle</strong></span>
+                    <span id="reversal-payout-info" class="text-[10px] font-mono text-slate-400">Payout est.: ~90%</span>
                 </div>
             </div>
 
@@ -595,6 +635,9 @@
         let reversalRequestGranularity = new Map();
         let reversalSubscriptionGranularity = new Map();
         let lastEvaluatedReversalCandleTime = null;
+        let reversalEntryMarkers = []; // { open_time, price, direction, isGale }
+        let reversalCycleLoss = 0;     // Prejuízo acumulado no ciclo atual do Bot 3
+        let reversalLastPayoutRatio = 0.90; // Payout real observado (profit / stake)
         let simCandleM1 = [];
         let simTickCount = 0;
 
@@ -655,6 +698,12 @@
             }
         });
 
+        window.addEventListener('resize', () => {
+            if (selectedBotStrategy === 'reversal') {
+                drawReversalCandleChart();
+            }
+        });
+
         function selectBotStrategy(mode) {
             toggleBotDropdown(false);
             if (mode !== 'digits' && mode !== 'reversal') return;
@@ -697,26 +746,64 @@
             triggerSelector.classList.toggle('cursor-not-allowed', triggerSelector.disabled);
 
             if (mode === 'reversal') {
+                reversalCycleLoss = 0;
+                martingaleStep = 0;
                 syncReversalStake();
                 updateReversalBollingerUI();
+                requestAnimationFrame(() => drawReversalCandleChart());
                 showToast('Bot 3 · Reversão Bollinger selecionado.', 'info');
             } else {
+                martingaleStep = 0;
                 currentStake = parseFloat(document.getElementById('initial-stake').value) || 1.00;
                 updateMetricsUI();
             }
         }
 
-        function syncReversalStake() {
+        function getReversalBaseStake() {
             const revStakeInput = document.getElementById('reversal-stake');
+            return Math.max(0.35, parseFloat(revStakeInput?.value) || 1.00);
+        }
+
+        function computeReversalNextStake() {
+            const baseStake = getReversalBaseStake();
+            if (reversalCycleLoss <= 0 || martingaleStep === 0) {
+                return baseStake;
+            }
+            const payout = Math.max(0.50, Math.min(1.50, reversalLastPayoutRatio || 0.90));
+            const targetNetProfit = baseStake * payout;
+            const needed = (reversalCycleLoss + targetNetProfit) / payout;
+            return Math.max(0.35, Math.ceil(needed * 100) / 100);
+        }
+
+        function syncReversalStake() {
+            const val = getReversalBaseStake();
             const initStakeInput = document.getElementById('initial-stake');
-            if (!revStakeInput) return;
-            const val = Math.max(0.35, parseFloat(revStakeInput.value) || 1.00);
             if (initStakeInput && selectedBotStrategy === 'reversal') {
                 initStakeInput.value = val.toFixed(2);
             }
             if (!isBotRunning && selectedBotStrategy === 'reversal') {
+                reversalCycleLoss = 0;
+                martingaleStep = 0;
                 currentStake = val;
+                updateReversalCycleBadge();
                 updateMetricsUI();
+            }
+        }
+
+        function updateReversalCycleBadge() {
+            const cycleEl = document.getElementById('reversal-cycle-status');
+            const payoutEl = document.getElementById('reversal-payout-info');
+            const maxGales = Math.max(0, parseInt(document.getElementById('max-martingale')?.value ?? '3', 10) || 0);
+            if (payoutEl) {
+                payoutEl.innerText = `Payout ref.: ${(reversalLastPayoutRatio * 100).toFixed(0)}%`;
+            }
+            if (!cycleEl) return;
+            if (reversalCycleLoss > 0 && martingaleStep > 0) {
+                cycleEl.innerText = `Gale ${martingaleStep}/${maxGales} · Próx: $${currentStake.toFixed(2)}`;
+                cycleEl.className = 'mt-1 text-xs font-bold text-amber-400 font-mono';
+            } else {
+                cycleEl.innerText = `Livre · Base $${getReversalBaseStake().toFixed(2)}`;
+                cycleEl.className = 'mt-1 text-xs font-bold text-emerald-300 font-mono';
             }
         }
 
@@ -1019,13 +1106,14 @@
                     isDemoMode = false;
                     connectedAccountMode = accountMode;
                     connectedAccountId = accountId;
+                    reversalEntryMarkers = [];
                     document.getElementById('demo-btn-label').innerText = 'Modo Simulação (Offline)';
                     document.getElementById('status-text').innerText = accountMode === 'demo' ? 'Conectado (Conta Demo)' : 'Conectado (Conta Real)';
                     document.getElementById('status-indicator').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
                     addLog(isReconnect ? 'Conexão restabelecida. O bot permanece pausado; confira as operações e clique em Iniciar.' : 'WebSocket autenticado. Carregando saldo, ticks e candles...', 'SISTEMA');
                     socket.send(JSON.stringify({ balance: 1 }));
                     socket.send(JSON.stringify({ ticks: 'R_100', subscribe: 1 }));
-                    subscribeReversalCandles(socket, 60, 60);
+                    subscribeReversalCandles(socket, 60, 80);
 
                     if (keepAliveTimer) clearInterval(keepAliveTimer);
                     keepAliveTimer = setInterval(() => {
@@ -1096,7 +1184,7 @@
             }
         }
 
-        // --- BOT 3: REVERSÃO BOLLINGER (20, 2) ---
+        // --- BOT 3: REVERSÃO BOLLINGER (20, 2) + CÁLCULOS ESTATÍSTICOS ---
         function subscribeReversalCandles(socket, granularity, count) {
             const reqId = requestSequence++;
             reversalRequestGranularity.set(reqId, granularity);
@@ -1134,30 +1222,64 @@
             return isNewCandle;
         }
 
-        function calculateBollinger20(candles) {
-            // Usa os últimos 20 candles fechados (exclui o último candle ainda em formação)
+        function calculateRSI(closes, period = 14) {
+            if (closes.length < period + 1) return null;
+            let gains = 0;
+            let lossesSum = 0;
+            for (let i = closes.length - period; i < closes.length; i++) {
+                const diff = closes[i] - closes[i - 1];
+                if (diff > 0) gains += diff;
+                else lossesSum += Math.abs(diff);
+            }
+            const avgGain = gains / period;
+            const avgLoss = lossesSum / period;
+            if (avgLoss === 0) return 100;
+            const rs = avgGain / avgLoss;
+            return 100 - (100 / (1 + rs));
+        }
+
+        function calculateBollingerStats(candles) {
             const closed = candles.length > 1 ? candles.slice(0, -1) : candles.slice();
             if (closed.length < 20) return null;
             const window20 = closed.slice(-20);
             const sma20 = window20.reduce((acc, c) => acc + c.close, 0) / 20;
             const variance = window20.reduce((acc, c) => acc + Math.pow(c.close - sma20, 2), 0) / 20;
             const stdDev = Math.sqrt(variance);
+            const closedCandle = closed[closed.length - 1];
+
+            const range = Math.max(0.0001, closedCandle.high - closedCandle.low);
+            const lowerWick = Math.max(0, Math.min(closedCandle.open, closedCandle.close) - closedCandle.low);
+            const upperWick = Math.max(0, closedCandle.high - Math.max(closedCandle.open, closedCandle.close));
+            const lowerWickPct = (lowerWick / range) * 100;
+            const upperWickPct = (upperWick / range) * 100;
+
+            const zLower = stdDev > 0 ? (sma20 - closedCandle.low) / stdDev : 0;
+            const zUpper = stdDev > 0 ? (closedCandle.high - sma20) / stdDev : 0;
+            const rsi14 = calculateRSI(closed.map(c => c.close), 14);
+
             return {
                 sma20,
+                stdDev,
                 upper: sma20 + (2 * stdDev),
                 lower: sma20 - (2 * stdDev),
-                closedCandle: closed[closed.length - 1]
+                closedCandle,
+                lowerWickPct,
+                upperWickPct,
+                zLower,
+                zUpper,
+                rsi14
             };
         }
 
         function updateReversalBollingerUI() {
             const series = isConnected ? reversalCandlesM1 : simCandleM1;
-            const bb = calculateBollinger20(series);
+            const bb = calculateBollingerStats(series);
             const upperEl = document.getElementById('reversal-upper-band');
             const smaEl = document.getElementById('reversal-sma-band');
             const lowerEl = document.getElementById('reversal-lower-band');
             const closeEl = document.getElementById('reversal-last-close');
             const stateEl = document.getElementById('reversal-bot-state');
+            const telemEl = document.getElementById('reversal-chart-telemetry');
 
             if (!bb) {
                 if (upperEl) upperEl.innerText = '—';
@@ -1165,6 +1287,8 @@
                 if (lowerEl) lowerEl.innerText = '—';
                 if (closeEl) closeEl.innerText = `Candles 1m: ${Math.max(0, series.length - 1)}/20 fechados`;
                 if (stateEl && !isBotRunning) stateEl.innerText = 'Coletando candles (20)';
+                if (telemEl) telemEl.innerText = 'Z-Score: — | RSI(14): — | Pavio: —';
+                if (selectedBotStrategy === 'reversal') drawReversalCandleChart();
                 return;
             }
 
@@ -1172,14 +1296,241 @@
             if (smaEl) smaEl.innerText = bb.sma20.toFixed(2);
             if (lowerEl) lowerEl.innerText = bb.lower.toFixed(2);
             if (closeEl) closeEl.innerText = `Último fechamento: ${bb.closedCandle.close.toFixed(2)}`;
+
+            const maxZ = Math.max(bb.zLower, bb.zUpper).toFixed(2);
+            const rsiTxt = bb.rsi14 !== null ? bb.rsi14.toFixed(1) : '—';
+            const wickTxt = `Inf ${bb.lowerWickPct.toFixed(0)}% / Sup ${bb.upperWickPct.toFixed(0)}%`;
+            if (telemEl) {
+                telemEl.innerText = `Z-Score: ${maxZ}σ | RSI(14): ${rsiTxt} | Pavio: ${wickTxt}`;
+            }
+
             if (stateEl && !isBotRunning) {
                 stateEl.innerText = isConnected ? 'Bandas prontas · Aguardando Iniciar' : 'Simulação · Bandas prontas';
             }
+            if (selectedBotStrategy === 'reversal') {
+                drawReversalCandleChart();
+            }
+        }
+
+        // --- REAL-TIME CANDLE + BOLLINGER + ENTRY MARKERS CANVAS ---
+        function drawReversalCandleChart() {
+            const canvas = document.getElementById('reversalCandleCanvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const width = Math.floor(rect.width * dpr);
+            const height = Math.floor(rect.height * dpr);
+            if (canvas.width !== width || canvas.height !== height) {
+                canvas.width = width;
+                canvas.height = height;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const w = rect.width;
+            const h = rect.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const series = isConnected ? reversalCandlesM1 : simCandleM1;
+            const visibleCount = 45;
+            const startIdx = Math.max(0, series.length - visibleCount);
+            const visible = series.slice(startIdx);
+
+            if (!visible.length) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Aguardando dados de candles R_100...', w / 2, h / 2);
+                ctx.restore();
+                return;
+            }
+
+            // Compute rolling Bollinger Bands (20, 2) per visible candle
+            const bbPoints = visible.map((_, idx) => {
+                const fullIdx = startIdx + idx;
+                if (fullIdx < 19) return null;
+                const win = series.slice(fullIdx - 19, fullIdx + 1);
+                const sma = win.reduce((s, c) => s + c.close, 0) / 20;
+                const variance = win.reduce((s, c) => s + Math.pow(c.close - sma, 2), 0) / 20;
+                const sd = Math.sqrt(variance);
+                return { sma, upper: sma + 2 * sd, lower: sma - 2 * sd };
+            });
+
+            let minPrice = Infinity;
+            let maxPrice = -Infinity;
+            visible.forEach((c, idx) => {
+                minPrice = Math.min(minPrice, c.low);
+                maxPrice = Math.max(maxPrice, c.high);
+                const b = bbPoints[idx];
+                if (b) {
+                    minPrice = Math.min(minPrice, b.lower);
+                    maxPrice = Math.max(maxPrice, b.upper);
+                }
+            });
+
+            const padRange = Math.max(0.2, (maxPrice - minPrice) * 0.12);
+            minPrice -= padRange;
+            maxPrice += padRange;
+            const priceSpan = Math.max(0.01, maxPrice - minPrice);
+
+            const padLeft = 10;
+            const padRight = 54;
+            const padTop = 12;
+            const padBottom = 18;
+            const plotW = Math.max(40, w - padLeft - padRight);
+            const plotH = Math.max(40, h - padTop - padBottom);
+
+            const priceToY = (p) => padTop + ((maxPrice - p) / priceSpan) * plotH;
+            const stepX = plotW / Math.max(visible.length, 10);
+
+            // Grid lines + right axis price labels
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            const gridSteps = 4;
+            for (let g = 0; g <= gridSteps; g++) {
+                const ratio = g / gridSteps;
+                const y = padTop + ratio * plotH;
+                const val = maxPrice - ratio * priceSpan;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(w - padRight, y);
+                ctx.stroke();
+                ctx.fillText(val.toFixed(2), w - padRight + 5, y + 3);
+            }
+
+            // Band fill area
+            const validIndices = bbPoints.map((b, i) => (b ? i : -1)).filter(i => i >= 0);
+            if (validIndices.length > 1) {
+                ctx.beginPath();
+                validIndices.forEach((i, k) => {
+                    const x = padLeft + (i + 0.5) * stepX;
+                    const y = priceToY(bbPoints[i].upper);
+                    if (k === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                for (let k = validIndices.length - 1; k >= 0; k--) {
+                    const i = validIndices[k];
+                    const x = padLeft + (i + 0.5) * stepX;
+                    const y = priceToY(bbPoints[i].lower);
+                    ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(168, 85, 247, 0.07)';
+                ctx.fill();
+
+                const drawBandLine = (key, color, dash = []) => {
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash(dash);
+                    ctx.beginPath();
+                    validIndices.forEach((i, k) => {
+                        const x = padLeft + (i + 0.5) * stepX;
+                        const y = priceToY(bbPoints[i][key]);
+                        if (k === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.stroke();
+                    ctx.restore();
+                };
+
+                drawBandLine('upper', 'rgba(248, 113, 113, 0.85)');
+                drawBandLine('sma', 'rgba(192, 132, 252, 0.85)', [4, 3]);
+                drawBandLine('lower', 'rgba(52, 211, 153, 0.85)');
+            }
+
+            // Candles + Entry Markers
+            const bodyWidth = Math.max(3, Math.min(12, stepX * 0.62));
+            visible.forEach((c, idx) => {
+                const centerX = padLeft + (idx + 0.5) * stepX;
+                const isBull = c.close >= c.open;
+                const color = isBull ? '#00e676' : '#ff3d71';
+
+                const yHigh = priceToY(c.high);
+                const yLow = priceToY(c.low);
+                const yOpen = priceToY(c.open);
+                const yClose = priceToY(c.close);
+
+                // Wick
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(centerX, yHigh);
+                ctx.lineTo(centerX, yLow);
+                ctx.stroke();
+
+                // Body
+                const topBody = Math.min(yOpen, yClose);
+                const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+                ctx.fillStyle = color;
+                ctx.fillRect(centerX - bodyWidth / 2, topBody, bodyWidth, bodyH);
+
+                // Entry marker(s) on this candle
+                const markers = reversalEntryMarkers.filter(m => m.open_time === c.open_time);
+                markers.forEach((m, mIdx) => {
+                    const offset = mIdx * 12;
+                    if (m.direction === 'call') {
+                        const tipY = Math.min(h - padBottom - 2, yLow + 6 + offset);
+                        ctx.fillStyle = '#00e676';
+                        ctx.beginPath();
+                        ctx.moveTo(centerX, tipY);
+                        ctx.lineTo(centerX - 5, tipY + 8);
+                        ctx.lineTo(centerX + 5, tipY + 8);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.font = 'bold 9px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(m.isGale ? 'G·CALL' : 'CALL', centerX, tipY + 17);
+                    } else {
+                        const tipY = Math.max(padTop + 10, yHigh - 6 - offset);
+                        ctx.fillStyle = '#ff3d71';
+                        ctx.beginPath();
+                        ctx.moveTo(centerX, tipY);
+                        ctx.lineTo(centerX - 5, tipY - 8);
+                        ctx.lineTo(centerX + 5, tipY - 8);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.font = 'bold 9px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(m.isGale ? 'G·PUT' : 'PUT', centerX, tipY - 11);
+                    }
+                });
+            });
+
+            // Live current price dashed line
+            const lastCandle = visible[visible.length - 1];
+            if (lastCandle) {
+                const liveY = priceToY(lastCandle.close);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(padLeft, liveY);
+                ctx.lineTo(w - padRight, liveY);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(w - padRight + 2, liveY - 7, padRight - 4, 14);
+                ctx.fillStyle = '#080c14';
+                ctx.font = 'bold 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(lastCandle.close.toFixed(2), w - padRight + 5, liveY + 3);
+            }
+
+            ctx.restore();
         }
 
         function evaluateReversalBollingerEntry() {
             const series = isConnected ? reversalCandlesM1 : simCandleM1;
-            const bb = calculateBollinger20(series);
+            const bb = calculateBollingerStats(series);
             updateReversalBollingerUI();
 
             if (!bb || !isBotRunning || isBotPaused || isTradeInProgress || selectedBotStrategy !== 'reversal') {
@@ -1192,41 +1543,79 @@
             }
             lastEvaluatedReversalCandleTime = closedCandle.open_time;
 
+            const minWickPct = Math.max(0, Math.min(85, parseFloat(document.getElementById('reversal-min-wick')?.value) || 0));
+            const minZScore = Math.max(1.5, parseFloat(document.getElementById('reversal-min-zscore')?.value) || 2.0);
+            const useRsi = Boolean(document.getElementById('reversal-use-rsi')?.checked);
             const signalEl = document.getElementById('reversal-signal-status');
 
-            // Reversão com rejeição (pavio) na banda inferior -> CALL
-            if (closedCandle.close <= bb.lower && closedCandle.close > closedCandle.low) {
+            const isLowerTouch = closedCandle.close <= bb.lower && closedCandle.close > closedCandle.low;
+            const isUpperTouch = closedCandle.close >= bb.upper && closedCandle.close < closedCandle.high;
+
+            // Filtro estatístico: tamanho mínimo de pavio + Z-Score + RSI opcional
+            const lowerWickOk = bb.lowerWickPct >= minWickPct;
+            const upperWickOk = bb.upperWickPct >= minWickPct;
+            const lowerZOk = bb.zLower >= minZScore;
+            const upperZOk = bb.zUpper >= minZScore;
+            const lowerRsiOk = !useRsi || (bb.rsi14 !== null && bb.rsi14 <= 32);
+            const upperRsiOk = !useRsi || (bb.rsi14 !== null && bb.rsi14 >= 68);
+
+            if (isLowerTouch && lowerWickOk && lowerZOk && lowerRsiOk) {
+                const isGaleEntry = martingaleStep > 0 && reversalCycleLoss > 0;
+                const currentCandle = series[series.length - 1] || closedCandle;
+                reversalEntryMarkers.push({
+                    open_time: currentCandle.open_time,
+                    price: currentCandle.open,
+                    direction: 'call',
+                    isGale: isGaleEntry
+                });
+                if (reversalEntryMarkers.length > 40) reversalEntryMarkers.shift();
+                drawReversalCandleChart();
+
                 if (signalEl) {
-                    signalEl.innerText = `CALL · Rejeição inferior (${closedCandle.close.toFixed(2)})`;
-                    signalEl.className = 'mt-1 text-xs font-bold text-emerald-400';
+                    signalEl.innerText = `CALL · Pavio ${bb.lowerWickPct.toFixed(0)}% | Z ${bb.zLower.toFixed(2)}σ`;
+                    signalEl.className = 'text-emerald-400 font-bold';
                 }
-                addLog(`🔄 REVERSÃO BOLLINGER (CALL)! Fechamento ${closedCandle.close.toFixed(2)} ≤ Inf ${bb.lower.toFixed(2)} com pavio inferior.`, 'GATILHO');
+                addLog(`🔄 REVERSÃO BOLLINGER (CALL)${isGaleEntry ? ` [GALE ${martingaleStep} · Recup.]` : ''}! Fech. ${closedCandle.close.toFixed(2)} ≤ Inf ${bb.lower.toFixed(2)} | Pavio ${bb.lowerWickPct.toFixed(0)}% | Z ${bb.zLower.toFixed(2)}σ.`, 'GATILHO');
                 playSound('trigger');
-                executeReversalTrade('call', `BB Inf ${bb.lower.toFixed(2)}`);
-            }
-            // Reversão com rejeição (pavio) na banda superior -> PUT
-            else if (closedCandle.close >= bb.upper && closedCandle.close < closedCandle.high) {
+                executeReversalTrade('call', `BB Inf ${bb.lower.toFixed(2)} (${bb.lowerWickPct.toFixed(0)}%)`, isGaleEntry);
+            } else if (isUpperTouch && upperWickOk && upperZOk && upperRsiOk) {
+                const isGaleEntry = martingaleStep > 0 && reversalCycleLoss > 0;
+                const currentCandle = series[series.length - 1] || closedCandle;
+                reversalEntryMarkers.push({
+                    open_time: currentCandle.open_time,
+                    price: currentCandle.open,
+                    direction: 'put',
+                    isGale: isGaleEntry
+                });
+                if (reversalEntryMarkers.length > 40) reversalEntryMarkers.shift();
+                drawReversalCandleChart();
+
                 if (signalEl) {
-                    signalEl.innerText = `PUT · Rejeição superior (${closedCandle.close.toFixed(2)})`;
-                    signalEl.className = 'mt-1 text-xs font-bold text-red-400';
+                    signalEl.innerText = `PUT · Pavio ${bb.upperWickPct.toFixed(0)}% | Z ${bb.zUpper.toFixed(2)}σ`;
+                    signalEl.className = 'text-red-400 font-bold';
                 }
-                addLog(`🔄 REVERSÃO BOLLINGER (PUT)! Fechamento ${closedCandle.close.toFixed(2)} ≥ Sup ${bb.upper.toFixed(2)} com pavio superior.`, 'GATILHO');
+                addLog(`🔄 REVERSÃO BOLLINGER (PUT)${isGaleEntry ? ` [GALE ${martingaleStep} · Recup.]` : ''}! Fech. ${closedCandle.close.toFixed(2)} ≥ Sup ${bb.upper.toFixed(2)} | Pavio ${bb.upperWickPct.toFixed(0)}% | Z ${bb.zUpper.toFixed(2)}σ.`, 'GATILHO');
                 playSound('trigger');
-                executeReversalTrade('put', `BB Sup ${bb.upper.toFixed(2)}`);
+                executeReversalTrade('put', `BB Sup ${bb.upper.toFixed(2)} (${bb.upperWickPct.toFixed(0)}%)`, isGaleEntry);
+            } else if (isLowerTouch || isUpperTouch) {
+                if (signalEl) {
+                    signalEl.innerText = `Toque filtrado (Pavio mín. ${minWickPct}% / Z ${minZScore}σ)`;
+                    signalEl.className = 'text-amber-300 font-bold';
+                }
             } else {
                 if (signalEl) {
-                    signalEl.innerText = `Sem rejeição nas bandas (${closedCandle.close.toFixed(2)})`;
-                    signalEl.className = 'mt-1 text-xs font-bold text-slate-300';
+                    signalEl.innerText = `Monitorando fechamento (${closedCandle.close.toFixed(2)})`;
+                    signalEl.className = 'text-slate-200 font-bold';
                 }
             }
         }
 
-        function executeReversalTrade(direction, triggerLabel) {
+        function executeReversalTrade(direction, triggerLabel, isGale = false) {
             isTradeInProgress = true;
             activeTradeMode = 'reversal';
             activeTradeDirection = direction;
             activeTradeTriggerSequence = [triggerLabel];
-            activeTradeIsGale = false;
+            activeTradeIsGale = isGale;
             const stakeForTrade = currentStake;
             activeTradeStake = stakeForTrade;
 
@@ -1252,7 +1641,7 @@
                             underlying_symbol: 'R_100'
                         }
                     }));
-                    addLog(`Ordem Reversão enviada (req ${reqId}) | ${contractType} | Stake: $${stakeForTrade.toFixed(2)}`, 'ORDEM');
+                    addLog(`Ordem Reversão enviada (req ${reqId}) | ${contractType}${isGale ? ` | GALE ${martingaleStep}` : ''} | Stake: $${stakeForTrade.toFixed(2)}`, 'ORDEM');
                 } catch (error) {
                     isTradeInProgress = false;
                     activeTradeDirection = null;
@@ -1264,14 +1653,14 @@
                     addLog('Não foi possível enviar a ordem de Reversão: ' + String(error.message || error), 'ERRO');
                 }
             } else {
-                addLog(`Simulação Reversão ${contractType} (${triggerLabel}) - Stake: $${stakeForTrade.toFixed(2)}`, 'ORDEM');
+                addLog(`Simulação Reversão ${contractType}${isGale ? ` | GALE ${martingaleStep}` : ''} (${triggerLabel}) - Stake: $${stakeForTrade.toFixed(2)}`, 'ORDEM');
                 document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping inline-block"></span> Executando Reversão ($${stakeForTrade.toFixed(2)})...`;
                 setTimeout(() => {
-                    const isWin = Math.random() >= 0.45;
-                    const payoutRate = 0.85;
-                    const profit = isWin ? (stakeForTrade * payoutRate) : -stakeForTrade;
+                    const isWin = Math.random() >= 0.44;
+                    const payoutRate = reversalLastPayoutRatio || 0.90;
+                    const profit = isWin ? parseFloat((stakeForTrade * payoutRate).toFixed(2)) : -stakeForTrade;
                     const exitQuote = simCandleM1.at(-1)?.close?.toFixed(2) || '—';
-                    handleContractResult(isWin, profit, exitQuote, [triggerLabel], direction, false, stakeForTrade, 'reversal');
+                    handleContractResult(isWin, profit, exitQuote, [triggerLabel], direction, isGale, stakeForTrade, 'reversal');
                     isTradeInProgress = false;
                     activeTradeDirection = null;
                     activeTradeTriggerSequence = [];
@@ -1357,6 +1746,12 @@
                     return;
                 }
                 const contractId = data.buy.contract_id;
+                const buyPrice = parseFloat(data.buy.buy_price);
+                const payoutVal = parseFloat(data.buy.payout);
+                if (activeTradeMode === 'reversal' && Number.isFinite(buyPrice) && buyPrice > 0 && Number.isFinite(payoutVal) && payoutVal > buyPrice) {
+                    reversalLastPayoutRatio = (payoutVal - buyPrice) / buyPrice;
+                    updateReversalCycleBadge();
+                }
                 addLog(`Ordem comprada com sucesso! ID: ${contractId}`, 'ORDEM');
 
                 ws.send(JSON.stringify({
@@ -1382,6 +1777,9 @@
                     let exitDisplay = '—';
                     if (activeTradeMode === 'reversal') {
                         exitDisplay = exitValue || '—';
+                        if (isWin && activeTradeStake > 0) {
+                            reversalLastPayoutRatio = profit / activeTradeStake;
+                        }
                     } else {
                         const parsedExitDigit = parseInt(exitValue.replace(/\D/g, '').slice(-1), 10);
                         exitDisplay = Number.isFinite(parsedExitDigit) ? parsedExitDigit : '—';
@@ -1423,6 +1821,7 @@
             }
             isDemoMode = true;
             isConnected = false;
+            reversalEntryMarkers = [];
 
             document.getElementById('status-text').innerText = 'Modo Simulação (Offline)';
             document.getElementById('status-indicator').className = 'w-2.5 h-2.5 rounded-full bg-blue-400';
@@ -1440,13 +1839,12 @@
             simCandleM1 = [];
             simTickCount = 0;
 
-            // Seed initial candles for Bollinger simulation
-            for (let c = 0; c < 25; c++) {
+            for (let c = 0; c < 30; c++) {
                 const open = price;
                 const delta = (Math.sin(c * 0.7) * 1.6) + ((Math.random() - 0.5) * 1.1);
                 const close = parseFloat((open + delta).toFixed(2));
-                const high = parseFloat((Math.max(open, close) + Math.random() * 0.8).toFixed(2));
-                const low = parseFloat((Math.min(open, close) - Math.random() * 0.8).toFixed(2));
+                const high = parseFloat((Math.max(open, close) + Math.random() * 0.85).toFixed(2));
+                const low = parseFloat((Math.min(open, close) - Math.random() * 0.85).toFixed(2));
                 simCandleM1.push({ open_time: 1700000000 + (c * 60), open, high, low, close });
                 price = close;
             }
@@ -1457,7 +1855,6 @@
                 price = parseFloat((price + delta).toFixed(2));
                 simTickCount++;
 
-                // Every 5 simulated ticks, close a simulated candle and evaluate Bollinger reversal
                 const currentCandle = simCandleM1[simCandleM1.length - 1];
                 if (currentCandle) {
                     currentCandle.close = price;
@@ -1479,6 +1876,8 @@
                     if (selectedBotStrategy === 'reversal') {
                         evaluateReversalBollingerEntry();
                     }
+                } else if (selectedBotStrategy === 'reversal') {
+                    drawReversalCandleChart();
                 }
 
                 processTick(price);
@@ -1743,7 +2142,7 @@
         // --- CONTRACT RESULT & MONEY MANAGEMENT ---
         function handleContractResult(isWin, profit, resultDigit, triggerSeq = [], direction = activeTradeDirection || 'under', isGale = activeTradeIsGale, tradeStake = activeTradeStake || currentStake, tradeMode = activeTradeMode) {
             const initialStakeConfig = tradeMode === 'reversal'
-                ? (Math.max(0.35, parseFloat(document.getElementById('reversal-stake')?.value) || 1.00))
+                ? getReversalBaseStake()
                 : (parseFloat(document.getElementById('initial-stake').value) || 1.00);
             const targetWins = parseInt(document.getElementById('target-wins').value) || 3;
             const stopWin = parseFloat(document.getElementById('stop-win').value) || 10;
@@ -1769,8 +2168,10 @@
                 playSound('win');
 
                 martingaleStep = 0;
+                reversalCycleLoss = 0;
                 currentStake = initialStakeConfig;
                 pendingGaleDirection = null;
+                updateReversalCycleBadge();
             } else {
                 losses++;
                 streak = streak <= 0 ? streak - 1 : -1;
@@ -1779,10 +2180,30 @@
                 playSound('loss');
 
                 if (tradeMode === 'reversal') {
-                    // Bot 3 (Bollinger Reversão) trabalha sem Martingale conforme configuração original
+                    // Gale no próximo sinal confirmado: recupera perda acumulada do ciclo + lucro da mão base
                     pendingGaleDirection = null;
-                    martingaleStep = 0;
-                    currentStake = initialStakeConfig;
+                    reversalCycleLoss += Math.abs(profit);
+
+                    if (martingaleStep >= maxGales) {
+                        reversalCycleLoss = 0;
+                        martingaleStep = 0;
+                        currentStake = initialStakeConfig;
+                        updateReversalCycleBadge();
+                        addHistoryRecord(triggerSeq, resultDigit, isWin, profit, direction, isGale, tradeStake, tradeMode);
+                        updateMetricsUI();
+                        const motivo = maxGales === 0
+                            ? 'Martingale configurado em 0 gales.'
+                            : `Limite de ${maxGales} gale(s) atingido sem recuperação.`;
+                        addLog(`🛑 STOP POR LIMITE DE MARTINGALE (Bot 3)! ${motivo} Bot desligado.`, 'LOSS');
+                        showToast(`STOP MARTINGALE! Limite de ${maxGales} gale(s) atingido.`, 'danger');
+                        stopBot();
+                        return;
+                    }
+
+                    martingaleStep++;
+                    currentStake = computeReversalNextStake();
+                    updateReversalCycleBadge();
+                    addLog(`🔄 Gale ${martingaleStep}/${maxGales} agendado para o PRÓXIMO SINAL (Perda ciclo: $${reversalCycleLoss.toFixed(2)} → Próx. entrada: $${currentStake.toFixed(2)}).`, 'SISTEMA');
                 } else {
                     if (martingaleStep >= maxGales) {
                         pendingGaleDirection = null;
@@ -1832,7 +2253,9 @@
 
             if (isBotRunning && !isBotPaused) {
                 if (tradeMode === 'reversal') {
-                    document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse inline-block"></span> Bot 3 · Monitorando Bandas de Bollinger (20, 2)...`;
+                    document.getElementById('bot-status-text').innerHTML = martingaleStep > 0
+                        ? `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse inline-block"></span> Bot 3 · Aguardando próximo sinal para Gale ${martingaleStep} ($${currentStake.toFixed(2)})...`
+                        : `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse inline-block"></span> Bot 3 · Monitorando Bandas de Bollinger (20, 2)...`;
                 } else {
                     document.getElementById('bot-status-text').innerHTML = pendingGaleDirection
                         ? `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse inline-block"></span> Gale pronto: entra no próximo tick`
@@ -1861,7 +2284,9 @@
             document.getElementById('stat-next-stake').innerText = `$${currentStake.toFixed(2)}`;
             const maxGalesUI = Math.max(0, parseInt(document.getElementById('max-martingale')?.value ?? '3', 10) || 0);
             if (selectedBotStrategy === 'reversal') {
-                document.getElementById('stat-matingale-step').innerText = 'Sem Martingale (BB)';
+                document.getElementById('stat-matingale-step').innerText = martingaleStep > 0
+                    ? `Gale Próx. Sinal ${martingaleStep}/${maxGalesUI}`
+                    : 'Mão Base (BB)';
             } else {
                 document.getElementById('stat-matingale-step').innerText = martingaleStep > 0 ? `Martingale Mão ${martingaleStep}/${maxGalesUI}` : 'Mão Base';
             }
@@ -1882,13 +2307,16 @@
             const time = new Date().toLocaleTimeString();
             const badgeClass = isWin ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-red-500/20 text-red-400 border-red-500/30';
             const prefix = tradeMode === 'reversal' ? 'BOT 3 · ' : '';
+            const triggerLabel = tradeMode === 'reversal'
+                ? `${isGale ? 'GALE · ' : ''}${triggerSeq[0] || 'BB'}`
+                : (isGale ? 'GALE' : (triggerSeq.length ? '[' + triggerSeq.join(', ') + ']' : 'Sinal'));
             const exitColor = tradeMode === 'reversal'
                 ? 'text-slate-200'
                 : (resultDigit <= 6 ? 'text-emerald-400' : 'text-red-400');
 
             row.innerHTML = `
                 <td class="p-2.5 text-slate-400">${time}</td>
-                <td class="p-2.5 text-amber-400 font-bold">${prefix}${isGale ? 'GALE' : (triggerSeq.length ? '[' + triggerSeq.join(', ') + ']' : 'Sinal')} · ${directionText(direction)}</td>
+                <td class="p-2.5 text-amber-400 font-bold">${prefix}${triggerLabel} · ${directionText(direction)}</td>
                 <td class="p-2.5 font-bold ${exitColor}">${resultDigit}</td>
                 <td class="p-2.5 text-slate-300">$${tradeStake.toFixed(2)}</td>
                 <td class="p-2.5 font-bold ${isWin ? 'text-emerald-400' : 'text-red-400'}">${profit >= 0 ? '+' : ''}$${profit.toFixed(2)}</td>
@@ -1907,13 +2335,15 @@
 
             if (selectedBotStrategy === 'reversal') {
                 syncReversalStake();
-                currentStake = Math.max(0.35, parseFloat(document.getElementById('reversal-stake')?.value) || 1.00);
+                reversalCycleLoss = 0;
                 martingaleStep = 0;
+                currentStake = getReversalBaseStake();
                 pendingGaleDirection = null;
+                updateReversalCycleBadge();
                 const series = isConnected ? reversalCandlesM1 : simCandleM1;
                 lastEvaluatedReversalCandleTime = series.length > 1 ? series[series.length - 2]?.open_time ?? null : null;
                 if (isConnected && ws && ws.readyState === WebSocket.OPEN && reversalCandlesM1.length === 0) {
-                    subscribeReversalCandles(ws, 60, 60);
+                    subscribeReversalCandles(ws, 60, 80);
                 }
             } else {
                 pendingGaleDirection = null;
@@ -1949,10 +2379,10 @@
 
             const targetWins = document.getElementById('target-wins').value;
             if (selectedBotStrategy === 'reversal') {
-                document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse inline-block"></span> Bot 3 · Monitorando Bandas de Bollinger (20, 2) · $${currentStake.toFixed(2)}`;
+                document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse inline-block"></span> Bot 3 · Monitorando Bandas de Bollinger (20, 2) · Base $${currentStake.toFixed(2)}`;
                 const revState = document.getElementById('reversal-bot-state');
-                if (revState) revState.innerText = 'Ativo · Monitorando reversão';
-                addLog(`Bot 3 · Reversão Bollinger (20, 2) INICIADO! Entrada: $${currentStake.toFixed(2)} (sem Martingale). Meta: ${targetWins} vitórias.`, 'SISTEMA');
+                if (revState) revState.innerText = 'Ativo · Gale no próximo sinal';
+                addLog(`Bot 3 · Reversão Bollinger (20, 2) INICIADO! Entrada base: $${currentStake.toFixed(2)} | Gale no próximo sinal confirmado. Meta: ${targetWins} vitórias.`, 'SISTEMA');
             } else {
                 document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Monitorando os dois gatilhos (${requiredTriggerTicks} ticks)...`;
                 addLog(`Bot INICIADO! Aguardando gatilho de ${requiredTriggerTicks} ticks: baixos (0–2 → Acima de 2) ou altos (7–9 → Abaixo de 7). Meta: ${targetWins} vitórias.`, 'SISTEMA');
@@ -1982,6 +2412,12 @@
             isBotRunning = false;
             isBotPaused = false;
             pendingGaleDirection = null;
+            reversalCycleLoss = 0;
+            martingaleStep = 0;
+            if (selectedBotStrategy === 'reversal') {
+                currentStake = getReversalBaseStake();
+                updateReversalCycleBadge();
+            }
 
             if (document.getElementById('reversal-stake')) {
                 document.getElementById('reversal-stake').disabled = false;
@@ -2007,6 +2443,7 @@
 
             document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span> Desativado / Aguardando`;
             updateReversalBollingerUI();
+            updateMetricsUI();
 
             addLog('Bot PARADO.', 'SISTEMA');
         }
