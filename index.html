@@ -371,6 +371,9 @@
                     <button id="btn-stop" onclick="stopBot()" disabled class="px-4 py-3 rounded-xl font-bold text-xs bg-red-600/30 text-red-500 border border-red-600/40 transition flex items-center gap-2 cursor-not-allowed">
                         <i class="fa-solid fa-stop"></i> Parar
                     </button>
+                    <button id="btn-reset" onclick="resetSessionStats()" class="px-4 py-3 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60 transition flex items-center gap-2 cursor-pointer" title="Zerar lucro, vitórias, derrotas e histórico">
+                        <i class="fa-solid fa-rotate-left"></i> Reiniciar
+                    </button>
                 </div>
             </div>
 
@@ -3776,6 +3779,50 @@
             updateMetricsUI();
 
             addLog('Bot PARADO.', 'SISTEMA');
+        }
+
+        function resetSessionStats() {
+            if (isBotRunning || isTradeInProgress) {
+                showToast('Pare o robô e aguarde a operação atual antes de reiniciar o saldo.', 'warning');
+                return;
+            }
+
+            totalProfit = 0;
+            wins = 0;
+            losses = 0;
+            streak = 0;
+            initialBalance = balance;
+
+            martingaleStep = 0;
+            reversalCycleLoss = 0;
+            evenOddCycleLoss = 0;
+            evenOddCooldownRemaining = 0;
+            pendingGaleDirection = null;
+            pendingEvenOddGaleDirection = null;
+
+            if (selectedBotStrategy === 'reversal') {
+                currentStake = getReversalBaseStake();
+                updateReversalCycleBadge();
+            } else if (selectedBotStrategy === 'risefall') {
+                currentStake = getRiseFallBaseStake();
+            } else if (selectedBotStrategy === 'mhi') {
+                currentStake = getMhiBaseStake();
+                updateMhiUI();
+            } else if (selectedBotStrategy === 'evenodd') {
+                currentStake = getEvenOddBaseStake();
+                updateEvenOddUI();
+            } else {
+                currentStake = parseFloat(document.getElementById('initial-stake').value) || 1.00;
+            }
+
+            const tbody = document.getElementById('trade-history-body');
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500 italic">Nenhuma operação realizada ainda.</td></tr>';
+            }
+
+            updateMetricsUI();
+            showToast('Saldo das operações e placar reiniciados!', 'success');
+            addLog('Saldo das operações, placar e histórico reiniciados.', 'SISTEMA');
         }
 
         const CREDENTIAL_VAULT_KEY = 'digitBotEncryptedCredentialsV1';
