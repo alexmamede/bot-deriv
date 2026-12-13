@@ -289,7 +289,7 @@
                             <input type="number" id="max-martingale" min="0" max="20" step="1" value="3" title="Quantidade máxima de gales antes de estopar" class="w-full bg-slate-900 border border-borderBg rounded-xl px-3 py-2 text-xs text-amber-400 font-mono font-bold focus:outline-none focus:border-amber-500">
                         </div>
                     </div>
-                    <p id="martingale-mode-hint" class="text-[10px] text-slate-500">Bot 3/4: Gale no próximo sinal (recupera perda + lucro base). Bot 5 (MHI): sem Gale. Bot 6 (Par/Ímpar): Gale calculado apenas para recuperar a perda.</p>
+                    <p id="martingale-mode-hint" class="text-[10px] text-slate-500">Bot 3/4: Gale no próximo sinal (recupera perda + lucro base). Bot 5 (MHI Maioria): entra imediatamente na próxima vela na mesma direção (máx. 2 Gales). Bot 6 (Par/Ímpar): Gale calculado apenas para recuperar a perda.</p>
 
                     <div>
                         <label class="block text-xs text-amber-400 font-bold mb-1 flex justify-between">
@@ -598,7 +598,7 @@
                         <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
                             <i class="fa-solid fa-anchor text-emerald-400"></i> Bot 5 · MHI Ancorado (Quadrante 5 Velas · 1 min)
                         </h3>
-                        <p class="text-[10px] text-slate-400 mt-0.5">Varredura automática nos 5 offsets (0–4 min), trava o quadrante vencedor mais recente e opera a minoria das velas 3, 4 e 5 · Sem Gale</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Varredura automática nos 5 offsets (0–4 min), trava o quadrante vencedor mais recente e opera a MAIORIA das velas 3, 4 e 5 · Máx. 2 Gales imediatos</p>
                     </div>
                     <button type="button" onclick="reanchorMhiNow()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold transition flex items-center gap-1.5" title="Reescanear os 5 offsets no histórico">
                         <i class="fa-solid fa-rotate"></i> Reancorar Histórico
@@ -618,9 +618,9 @@
                         <div id="mhi-next-entry-time" class="mt-1 text-[10px] text-slate-500">Entrada no fechamento da 5ª vela</div>
                     </div>
                     <div class="rounded-xl bg-slate-900/80 border border-borderBg p-3">
-                        <div class="text-[10px] text-slate-500 uppercase">Leitura Minoria (V3 · V4 · V5)</div>
+                        <div class="text-[10px] text-slate-500 uppercase">Leitura Maioria (V3 · V4 · V5)</div>
                         <div id="mhi-minority-readout" class="mt-1 text-sm font-bold text-slate-300">Aguardando velas 3–5</div>
-                        <div class="mt-1 text-[10px] text-slate-500">Maioria Verde → PUT · Maioria Vermelha → CALL</div>
+                        <div class="mt-1 text-[10px] text-slate-500">Maioria Verde → CALL · Maioria Vermelha → PUT</div>
                     </div>
                 </div>
 
@@ -666,7 +666,7 @@
                     </div>
                     <div class="rounded-lg bg-slate-900/80 border border-borderBg p-2 flex flex-col justify-center">
                         <span class="text-[10px] text-slate-500">Gestão de Risco</span>
-                        <span class="mt-1 text-xs font-bold text-emerald-300 font-mono">Sem Gale · Mão Base</span>
+                        <span class="mt-1 text-xs font-bold text-amber-300 font-mono">Máx. 2 Gales Imediatos</span>
                     </div>
                     <label class="rounded-lg bg-slate-900/80 border border-borderBg p-2 flex flex-col justify-between" title="Ignora quadrantes onde V3, V4 ou V5 fecharem em Doji (abertura == fechamento)">
                         <span>Filtro Anti-Doji</span>
@@ -916,11 +916,14 @@
         let selectedBotStrategy = 'digits';
         let activeTradeMode = 'digits';
 
-        // Bot 5 · MHI Ancorado state
+        // Bot 5 · MHI Ancorado (Maioria + Até 2 Gales Seguidos Imediatos) state
         let mhiAnchorOffset = null;          // 0..4 (minute offset mod 5 where a 5-candle block closes)
         let mhiAnchorTimestamp = null;       // open_time of the 5th candle of the anchor winning quadrant
         let mhiAnchorLabel = 'Não ancorado';
         let lastEvaluatedMhiQuadrantEnd = null;
+        let mhiGaleStep = 0;                 // 0 = mão base, 1 = Gale 1, 2 = Gale 2
+        let pendingMhiGaleDirection = null;  // 'call' | 'put' para entrar imediatamente na próxima vela
+        let mhiLastTriggeredCandleTime = null;
 
         // Bot 6 · Par/Ímpar Criterioso state
         let evenOddParityType = null;        // 'even' | 'odd'
@@ -1059,6 +1062,9 @@
             reversalCycleLoss = 0;
             evenOddCycleLoss = 0;
             martingaleStep = 0;
+            mhiGaleStep = 0;
+            pendingMhiGaleDirection = null;
+            mhiLastTriggeredCandleTime = null;
             pendingEvenOddGaleDirection = null;
 
             if (mode === 'reversal') {
@@ -2145,13 +2151,13 @@
                     if (greens + reds < 3) continue;
 
                     testedCount++;
-                    // Majority green -> PUT (next candle red); Majority red -> CALL (next candle green)
-                    const expectedNext = greens > reds ? 'red' : 'green';
+                    // MHI Invertido (Maioria): Majority green -> CALL (next candle green); Majority red -> PUT (next candle red)
+                    const expectedNext = greens > reds ? 'green' : 'red';
                     if (nextColor === expectedNext) {
                         winsCount++;
                         latestWinFifth = c5;
                         latestWinNext = nextC;
-                        latestWinDir = greens > reds ? 'PUT' : 'CALL';
+                        latestWinDir = greens > reds ? 'CALL' : 'PUT';
                     }
                 }
 
@@ -2296,11 +2302,11 @@
                             minorityEl.innerText = 'Doji detectado · Ignorado';
                             minorityEl.className = 'mt-1 text-sm font-bold text-amber-300';
                         } else if (greens > reds) {
-                            minorityEl.innerText = `${greens}V + ${reds}R → Sinal PUT`;
-                            minorityEl.className = 'mt-1 text-sm font-bold text-red-400';
-                        } else if (reds > greens) {
-                            minorityEl.innerText = `${reds}R + ${greens}V → Sinal CALL`;
+                            minorityEl.innerText = `${greens}V + ${reds}R → Sinal CALL (Maioria)`;
                             minorityEl.className = 'mt-1 text-sm font-bold text-emerald-400';
+                        } else if (reds > greens) {
+                            minorityEl.innerText = `${reds}R + ${greens}V → Sinal PUT (Maioria)`;
+                            minorityEl.className = 'mt-1 text-sm font-bold text-red-400';
                         } else {
                             minorityEl.innerText = 'Empate · Sem entrada';
                             minorityEl.className = 'mt-1 text-sm font-bold text-slate-300';
@@ -2333,6 +2339,33 @@
             }
             if (mhiAnchorOffset === null) return;
 
+            const series = isConnected ? reversalCandlesM1 : simCandleM1;
+            const closed = series.length > 1 ? series.slice(0, -1) : [];
+            if (closed.length === 0) return;
+
+            const lastClosedCandle = closed[closed.length - 1];
+            const sigEl = document.getElementById('mhi-signal-status');
+
+            // 1) Se houver Gale pendente (Gale 1 ou Gale 2), entra imediatamente na próxima vela na mesma direção
+            if (pendingMhiGaleDirection && mhiGaleStep > 0 && mhiGaleStep <= 2) {
+                if (lastClosedCandle.open_time === mhiLastTriggeredCandleTime) return;
+                mhiLastTriggeredCandleTime = lastClosedCandle.open_time;
+
+                const dir = pendingMhiGaleDirection;
+                pendingMhiGaleDirection = null;
+
+                if (sigEl) {
+                    sigEl.innerText = `Martingale ${mhiGaleStep}/2 · ${dir.toUpperCase()} ($${currentStake.toFixed(2)})`;
+                    sigEl.className = 'text-amber-300 font-bold';
+                }
+
+                addLog(`🔁 MHI MARTINGALE ${mhiGaleStep}/2 · Entrando imediatamente na próxima vela (${dir.toUpperCase()} 1m · Stake: $${currentStake.toFixed(2)}).`, 'GATILHO');
+                playSound('trigger');
+                executeMhiTrade(dir, `MHI Gale ${mhiGaleStep}/2`, true, currentStake);
+                return;
+            }
+
+            // 2) Leitura normal no fechamento da 5ª vela do quadrante
             const block = getCurrentMhiQuadrantCandles();
             if (block.length !== 5) return;
 
@@ -2343,7 +2376,6 @@
             const skipDoji = document.getElementById('mhi-skip-doji')?.checked ?? true;
             const last3 = [block[2], block[3], block[4]];
             const colors = last3.map(candleColor);
-            const sigEl = document.getElementById('mhi-signal-status');
 
             if (skipDoji && colors.includes('doji')) {
                 if (sigEl) {
@@ -2365,28 +2397,33 @@
                 return;
             }
 
-            const direction = greens > reds ? 'put' : 'call';
+            // MHI Invertido: entra na MAIORIA das 3 últimas velas (ex: 2 Verdes + 1 Vermelha -> CALL)
+            const direction = greens > reds ? 'call' : 'put';
             const patternDesc = greens > reds ? `${greens}V+${reds}R` : `${reds}R+${greens}V`;
-            currentStake = getMhiBaseStake();
+
+            mhiGaleStep = 0;
             martingaleStep = 0;
+            pendingMhiGaleDirection = null;
+            currentStake = getMhiBaseStake();
+            mhiLastTriggeredCandleTime = fifthCandle.open_time;
 
             if (sigEl) {
-                sigEl.innerText = `Sinal ${direction.toUpperCase()} (${patternDesc}) · Offset +${mhiAnchorOffset}m`;
+                sigEl.innerText = `Sinal Maioria ${direction.toUpperCase()} (${patternDesc}) · Offset +${mhiAnchorOffset}m`;
                 sigEl.className = direction === 'call' ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold';
             }
 
-            addLog(`⚓ MHI ANCORADO (+${mhiAnchorOffset}m) · Quadrante ${formatEpochHHMM(fifthCandle.open_time)} [${patternDesc}] → Abrindo ${direction.toUpperCase()} 1m (Mão Base $${currentStake.toFixed(2)}).`, 'GATILHO');
+            addLog(`⚓ MHI MAIORIA (+${mhiAnchorOffset}m) · Quadrante ${formatEpochHHMM(fifthCandle.open_time)} [${patternDesc}] → Abrindo ${direction.toUpperCase()} 1m (Mão Base $${currentStake.toFixed(2)}).`, 'GATILHO');
             playSound('trigger');
-            executeMhiTrade(direction, `MHI +${mhiAnchorOffset}m (${patternDesc})`);
+            executeMhiTrade(direction, `MHI Maioria +${mhiAnchorOffset}m (${patternDesc})`, false, currentStake);
         }
 
-        function executeMhiTrade(direction, triggerLabel) {
+        function executeMhiTrade(direction, triggerLabel, isGale = false, stakeOverride = null) {
             isTradeInProgress = true;
             activeTradeMode = 'mhi';
             activeTradeDirection = direction;
             activeTradeTriggerSequence = [triggerLabel];
-            activeTradeIsGale = false;
-            const stakeForTrade = getMhiBaseStake();
+            activeTradeIsGale = isGale;
+            const stakeForTrade = stakeOverride !== null ? stakeOverride : getMhiBaseStake();
             currentStake = stakeForTrade;
             activeTradeStake = stakeForTrade;
             const contractType = direction === 'call' ? 'CALL' : 'PUT';
@@ -2428,7 +2465,7 @@
                     const payoutRate = 0.90;
                     const profit = isWin ? parseFloat((stakeForTrade * payoutRate).toFixed(2)) : -stakeForTrade;
                     const exitQuote = simCandleM1.at(-1)?.close?.toFixed(2) || '—';
-                    handleContractResult(isWin, profit, exitQuote, [triggerLabel], direction, false, stakeForTrade, 'mhi');
+                    handleContractResult(isWin, profit, exitQuote, [triggerLabel], direction, isGale, stakeForTrade, 'mhi');
                     isTradeInProgress = false;
                     activeTradeDirection = null;
                     activeTradeTriggerSequence = [];
@@ -3335,6 +3372,8 @@
                 playSound('win');
 
                 martingaleStep = 0;
+                mhiGaleStep = 0;
+                pendingMhiGaleDirection = null;
                 reversalCycleLoss = 0;
                 evenOddCycleLoss = 0;
                 evenOddCooldownRemaining = 0;
@@ -3351,11 +3390,22 @@
                 playSound('loss');
 
                 if (tradeMode === 'mhi') {
-                    // Bot 5 · MHI: Sem Gale — mantém mão base e aguarda o próximo quadrante
                     pendingGaleDirection = null;
-                    martingaleStep = 0;
-                    currentStake = initialStakeConfig;
-                    addLog('⚓ Bot 5 (MHI) sem Gale: mantendo mão base ($' + currentStake.toFixed(2) + ') e aguardando próximo quadrante.', 'SISTEMA');
+                    const maxMhiGales = 2;
+                    if (mhiGaleStep >= maxMhiGales) {
+                        // Atingiu o limite de 2 Martingales seguidos: volta para mão base e aguarda próximo quadrante
+                        mhiGaleStep = 0;
+                        martingaleStep = 0;
+                        pendingMhiGaleDirection = null;
+                        currentStake = initialStakeConfig;
+                        addLog(`⚠️ Bot 5 (MHI): Limite de ${maxMhiGales} Martingales seguidos atingido. Voltando para mão base ($${currentStake.toFixed(2)}) no próximo quadrante.`, 'AVISO');
+                    } else {
+                        mhiGaleStep++;
+                        martingaleStep = mhiGaleStep;
+                        currentStake = parseFloat((tradeStake * factor).toFixed(2));
+                        pendingMhiGaleDirection = direction;
+                        addLog(`🔁 Bot 5 (MHI): Martingale ${mhiGaleStep}/${maxMhiGales} armado para a próxima vela na direção ${direction.toUpperCase()} ($${currentStake.toFixed(2)}).`, 'SISTEMA');
+                    }
                 } else if (tradeMode === 'evenodd') {
                     // Bot 6 · Par/Ímpar Criterioso: Gale calculado somente para recuperar a perda acumulada
                     pendingGaleDirection = null;
@@ -3465,7 +3515,9 @@
 
             if (isBotRunning && !isBotPaused) {
                 if (tradeMode === 'mhi') {
-                    document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span> Bot 5 · MHI (${mhiAnchorLabel}) · Aguardando próximo quadrante...`;
+                    document.getElementById('bot-status-text').innerHTML = mhiGaleStep > 0
+                        ? `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse inline-block"></span> Bot 5 · MHI Martingale ${mhiGaleStep}/2 (${pendingMhiGaleDirection?.toUpperCase()}) · Próxima vela ($${currentStake.toFixed(2)})...`
+                        : `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span> Bot 5 · MHI Maioria (${mhiAnchorLabel}) · Aguardando próximo quadrante...`;
                 } else if (tradeMode === 'evenodd') {
                     document.getElementById('bot-status-text').innerHTML = martingaleStep > 0
                         ? `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse inline-block"></span> Bot 6 · Recuperação Pura ${martingaleStep} ($${currentStake.toFixed(2)})...`
@@ -3506,7 +3558,9 @@
             document.getElementById('stat-next-stake').innerText = `$${currentStake.toFixed(2)}`;
             const maxGalesUI = Math.max(0, parseInt(document.getElementById('max-martingale')?.value ?? '3', 10) || 0);
             if (selectedBotStrategy === 'mhi') {
-                document.getElementById('stat-matingale-step').innerText = 'Bot 5 · Sem Gale (Base)';
+                document.getElementById('stat-matingale-step').innerText = mhiGaleStep > 0
+                    ? `Bot 5 · Gale ${mhiGaleStep}/2`
+                    : 'Bot 5 · Mão Base (Maioria)';
             } else if (selectedBotStrategy === 'evenodd') {
                 document.getElementById('stat-matingale-step').innerText = martingaleStep > 0
                     ? `Recup. Pura ${martingaleStep}/${maxGalesUI}`
@@ -3605,6 +3659,9 @@
             } else if (selectedBotStrategy === 'mhi') {
                 syncMhiStake();
                 martingaleStep = 0;
+                mhiGaleStep = 0;
+                pendingMhiGaleDirection = null;
+                mhiLastTriggeredCandleTime = null;
                 currentStake = getMhiBaseStake();
                 pendingGaleDirection = null;
                 lastEvaluatedMhiQuadrantEnd = null;
@@ -3680,8 +3737,8 @@
                 if (revState) revState.innerText = 'Ativo · Gale no próximo sinal';
                 addLog(`Bot 3 · Reversão Bollinger (20, 2) INICIADO! Entrada base: $${currentStake.toFixed(2)} | Gale no próximo sinal confirmado. Meta: ${targetWins} vitórias.`, 'SISTEMA');
             } else if (selectedBotStrategy === 'mhi') {
-                document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span> Bot 5 · MHI (${mhiAnchorLabel}) · Base $${currentStake.toFixed(2)}`;
-                addLog(`Bot 5 · MHI Ancorado INICIADO! ${mhiAnchorLabel} | Entrada fixa: $${currentStake.toFixed(2)} (Sem Gale). Meta: ${targetWins} vitórias.`, 'SISTEMA');
+                document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span> Bot 5 · MHI Maioria (${mhiAnchorLabel}) · Base $${currentStake.toFixed(2)}`;
+                addLog(`Bot 5 · MHI Maioria INICIADO! ${mhiAnchorLabel} | Base: $${currentStake.toFixed(2)} (Máx. 2 Gales imediatos). Meta: ${targetWins} vitórias.`, 'SISTEMA');
             } else if (selectedBotStrategy === 'evenodd') {
                 const reqEo = document.getElementById('evenodd-trigger-count')?.value || '3';
                 const imbEo = document.getElementById('evenodd-min-imbalance')?.value || '60';
@@ -3727,6 +3784,9 @@
             evenOddCycleLoss = 0;
             evenOddCooldownRemaining = 0;
             martingaleStep = 0;
+            mhiGaleStep = 0;
+            pendingMhiGaleDirection = null;
+            mhiLastTriggeredCandleTime = null;
             if (selectedBotStrategy === 'reversal') {
                 currentStake = getReversalBaseStake();
                 updateReversalCycleBadge();
@@ -3794,6 +3854,9 @@
             initialBalance = balance;
 
             martingaleStep = 0;
+            mhiGaleStep = 0;
+            pendingMhiGaleDirection = null;
+            mhiLastTriggeredCandleTime = null;
             reversalCycleLoss = 0;
             evenOddCycleLoss = 0;
             evenOddCooldownRemaining = 0;
