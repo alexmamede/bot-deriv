@@ -35,8 +35,6 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
     <!-- Font Awesome CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         ::-webkit-scrollbar {
             width: 6px;
@@ -171,7 +169,7 @@
             </div>
         </section>
 
-        <!-- LEFT PANEL: Connection, Risk & Strategy Rules (4 Cols) -->
+        <!-- LEFT PANEL: Connection, Independent Risk & Strategy Rules (4 Cols) -->
         <section class="lg:col-span-4 flex flex-col gap-5">
 
             <!-- Card 1: Conexão WebSocket API -->
@@ -233,49 +231,85 @@
                 </div>
             </div>
 
-            <!-- Card 2: Gestão de Banca & Metas -->
+            <!-- Card 2: Gestão de Banca & Metas (Independente por Bot + Meta em % ou Dinheiro) -->
             <div class="surface-card border border-borderBg/90 rounded-2xl p-5">
-                <h2 class="text-xs font-extrabold text-slate-200 uppercase tracking-wider flex items-center gap-2 mb-3.5">
-                    <i class="fa-solid fa-shield-halved text-amber-400"></i> Gestão de Banca & Metas
-                </h2>
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                    <h2 class="text-xs font-extrabold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-amber-400"></i> Gestão de Banca
+                    </h2>
+                    <span id="bankroll-bot-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        Bot 1 · Dígitos
+                    </span>
+                </div>
+
                 <div class="space-y-3">
+                    <!-- Banca Alocada Independente por Bot -->
+                    <div class="rounded-xl bg-slate-950/75 border border-borderBg/80 p-3">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="bot-bankroll" class="text-xs font-bold text-slate-200">Banca do Bot ($)</label>
+                            <button type="button" onclick="syncBotBankrollWithBalance()" class="text-[10px] font-bold text-sky-400 hover:text-sky-300 transition">
+                                Usar saldo atual
+                            </button>
+                        </div>
+                        <input type="number" id="bot-bankroll" min="1" step="1" value="100.00" onchange="onBankrollConfigChange()" class="w-full bg-slate-900 border border-borderBg rounded-xl px-3 py-2 text-xs text-white font-mono font-bold focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <!-- Entrada & Gales -->
                     <div class="grid grid-cols-3 gap-2">
                         <div>
-                            <label class="block text-xs text-slate-400 mb-1">Entrada ($)</label>
-                            <input type="number" id="initial-stake" step="0.35" value="1.00" class="w-full bg-slate-950/90 border border-borderBg rounded-xl px-2.5 py-2 text-xs text-white font-mono font-bold focus:outline-none focus:border-amber-400">
+                            <label for="initial-stake" class="block text-xs text-slate-400 mb-1">Entrada ($)</label>
+                            <input type="number" id="initial-stake" min="0.35" step="0.35" value="1.00" onchange="onBankrollConfigChange()" class="w-full bg-slate-950/90 border border-borderBg rounded-xl px-2.5 py-2 text-xs text-white font-mono font-bold focus:outline-none focus:border-amber-400">
                         </div>
                         <div>
-                            <label class="block text-xs text-slate-400 mb-1">Fator</label>
-                            <input type="number" id="martingale-factor" step="0.1" value="3.4" class="w-full bg-slate-950/90 border border-borderBg rounded-xl px-2.5 py-2 text-xs text-white font-mono font-bold focus:outline-none focus:border-amber-400">
+                            <label for="martingale-factor" class="block text-xs text-slate-400 mb-1">Fator</label>
+                            <input type="number" id="martingale-factor" step="0.1" value="3.4" onchange="onBankrollConfigChange()" class="w-full bg-slate-950/90 border border-borderBg rounded-xl px-2.5 py-2 text-xs text-white font-mono font-bold focus:outline-none focus:border-amber-400">
                         </div>
                         <div>
-                            <label class="block text-xs text-slate-400 mb-1">Máx. Gales</label>
-                            <input type="number" id="max-martingale" min="0" max="20" step="1" value="8" class="w-full bg-slate-950/90 border border-borderBg rounded-xl px-2.5 py-2 text-xs text-amber-400 font-mono font-bold focus:outline-none focus:border-amber-400">
+                            <label for="max-martingale" class="block text-xs text-slate-400 mb-1">Máx. Gales</label>
+                            <input type="number" id="max-martingale" min="0" max="20" step="1" value="8" onchange="onBankrollConfigChange()" class="w-full bg-slate-950/90 border border-borderBg rounded-xl px-2.5 py-2 text-xs text-amber-400 font-mono font-bold focus:outline-none focus:border-amber-400">
                         </div>
                     </div>
-                    <p id="martingale-mode-hint" class="text-[11px] text-slate-400 leading-relaxed">
-                        Bot 1 (Dígitos): Recuperação parcelada. Bot 2 (Micro-Impulso / Fluxo): Gale no próximo sinal confirmado.
-                    </p>
 
+                    <!-- Tipo de Meta: Porcentagem (%) ou Dinheiro ($) -->
+                    <div class="rounded-xl bg-slate-950/75 border border-borderBg/80 p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-200">Tipo de Meta</span>
+                            <div class="grid grid-cols-2 gap-1 bg-slate-900 p-1 rounded-lg border border-borderBg">
+                                <button id="btn-goal-money" type="button" onclick="setGoalMode('money')" aria-pressed="true" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-amber-500 text-slate-950 transition">
+                                    Dinheiro ($)
+                                </button>
+                                <button id="btn-goal-percent" type="button" onclick="setGoalMode('percent')" aria-pressed="false" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition">
+                                    Porcentagem (%)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label id="label-stop-win" for="stop-win" class="block text-xs text-slate-400 mb-1">Meta Lucro ($)</label>
+                                <input type="number" id="stop-win" min="0.1" step="0.5" value="10.00" onchange="onBankrollConfigChange()" class="w-full bg-slate-900 border border-borderBg rounded-xl px-3 py-2 text-xs text-derivGreen font-mono font-bold focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label id="label-stop-loss" for="stop-loss" class="block text-xs text-slate-400 mb-1">Stop Loss ($)</label>
+                                <input type="number" id="stop-loss" min="0.1" step="0.5" value="15.00" onchange="onBankrollConfigChange()" class="w-full bg-slate-900 border border-borderBg rounded-xl px-3 py-2 text-xs text-derivRed font-mono font-bold focus:outline-none focus:border-red-500">
+                            </div>
+                        </div>
+
+                        <div id="goal-equivalent-readout" class="text-[11px] text-slate-400 font-mono flex items-center justify-between pt-0.5">
+                            <span>Alvo calculado:</span>
+                            <strong id="goal-equivalent-value" class="text-emerald-400">+$10.00 · Perda máx: -$15.00</strong>
+                        </div>
+                    </div>
+
+                    <!-- Meta de Vitórias -->
                     <div>
-                        <label class="block text-xs text-amber-400 font-bold mb-1 flex justify-between items-center">
+                        <label for="target-wins" class="block text-xs text-amber-400 font-bold mb-1 flex justify-between items-center">
                             <span><i class="fa-solid fa-trophy mr-1"></i> Meta de Vitórias</span>
                             <span class="text-slate-500 text-[10px] font-semibold">Auto-Stop</span>
                         </label>
                         <div class="flex items-center gap-2">
-                            <input type="number" id="target-wins" min="1" max="50" value="3" class="w-full bg-slate-950/90 border border-amber-500/35 rounded-xl px-3 py-2 text-xs font-bold text-amber-400 text-center focus:outline-none focus:border-amber-400">
+                            <input type="number" id="target-wins" min="1" max="50" value="3" onchange="onBankrollConfigChange(); updateMetricsUI();" class="w-full bg-slate-950/90 border border-amber-500/35 rounded-xl px-3 py-2 text-xs font-bold text-amber-400 text-center focus:outline-none focus:border-amber-400">
                             <span class="text-xs text-slate-400 whitespace-nowrap">vitórias</span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Stop Win ($)</label>
-                            <input type="number" id="stop-win" value="10.00" class="w-full bg-slate-950/90 border border-borderBg rounded-xl px-3 py-2 text-xs text-derivGreen font-mono font-bold focus:outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Stop Loss ($)</label>
-                            <input type="number" id="stop-loss" value="15.00" class="w-full bg-slate-950/90 border border-borderBg rounded-xl px-3 py-2 text-xs text-derivRed font-mono font-bold focus:outline-none focus:border-red-500">
                         </div>
                     </div>
                 </div>
@@ -458,15 +492,12 @@
                 </div>
             </div>
 
-            <!-- BOT 2 MONITOR CARD -->
+            <!-- BOT 2 MONITOR CARD (Visual Limpo e Objetivo) -->
             <div id="agile-monitor-card" class="hidden surface-card border border-borderBg/90 rounded-2xl p-5 relative overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <div>
-                        <h3 class="text-xs font-extrabold text-slate-100 uppercase tracking-wider flex items-center gap-2">
-                            <i class="fa-solid fa-bolt text-sky-400"></i> Bot 2 · Micro-Impulso / Fluxo (CALL / PUT Ágil · R_100)
-                        </h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Leitura em tempo real do último candle fechado de 1 min (R_100), pavios e recuperação no próximo sinal confirmado</p>
-                    </div>
+                    <h3 class="text-xs font-extrabold text-slate-100 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-bolt text-sky-400"></i> Bot 2 · Micro-Impulso / Fluxo (R_100 · 1m)
+                    </h3>
                     <span id="agile-bot-state" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
                         Aguardando candle 1m
                     </span>
@@ -490,23 +521,6 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 text-[11px]">
-                    <div class="rounded-xl bg-slate-950/65 border border-amber-500/20 p-3.5">
-                        <div class="font-bold text-amber-300 flex items-center justify-between">
-                            <span>Micro-Impulso (Exaustão)</span>
-                            <span class="font-mono text-[10px] bg-amber-500/15 px-2 py-0.5 rounded">Padrão: 5 ticks</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1">Sequência prévia de candles da mesma cor com pavio de rejeição na ponta oposta para entrar contra a exaustão.</p>
-                    </div>
-                    <div class="rounded-xl bg-slate-950/65 border border-sky-500/20 p-3.5">
-                        <div class="font-bold text-sky-300 flex items-center justify-between">
-                            <span>Continuidade de Fluxo</span>
-                            <span class="font-mono text-[10px] bg-sky-500/15 px-2 py-0.5 rounded">Padrão: 1 minuto</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1">Entra a favor da sequência recente de candles quando o pavio contrário do último candle fechado permanece contido.</p>
-                    </div>
-                </div>
-
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[10px] text-slate-400">
                     <label class="rounded-xl bg-slate-950/75 border border-borderBg/80 p-2.5">
                         Entrada base ($)
@@ -515,9 +529,9 @@
                     <label class="rounded-xl bg-slate-950/75 border border-borderBg/80 p-2.5">
                         Modo Operacional
                         <select id="agile-mode" onchange="changeAgileMode()" class="mt-1 w-full bg-slate-900 border border-borderBg rounded-lg px-2 py-1.5 text-xs text-sky-300 font-bold">
-                            <option value="both" selected>Auto (Impulso + Fluxo)</option>
-                            <option value="impulse">Micro-Impulso (Exaustão)</option>
-                            <option value="flow">Continuidade de Fluxo</option>
+                            <option value="both" selected>Auto (I+F)</option>
+                            <option value="impulse">Micro-Impulso</option>
+                            <option value="flow">Fluxo</option>
                         </select>
                     </label>
                     <label class="rounded-xl bg-slate-950/75 border border-borderBg/80 p-2.5">
@@ -553,8 +567,8 @@
                 </div>
 
                 <div class="mt-3 rounded-xl bg-slate-950/70 border border-borderBg/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <span class="text-slate-400">Leitura do Motor: <strong id="agile-signal-status" class="text-slate-200">Aguardando fechamento de candle 1m</strong></span>
-                    <span id="agile-payout-info" class="text-[10px] font-mono text-slate-400">Prefixo histórico: BOT 2 ·</span>
+                    <span class="text-slate-400">Motor: <strong id="agile-signal-status" class="text-slate-200">Aguardando fechamento de candle 1m</strong></span>
+                    <span id="agile-payout-info" class="text-[10px] font-mono text-slate-400">BOT 2 · 1m</span>
                 </div>
             </div>
 
@@ -586,31 +600,6 @@
                     <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block mb-1">Próxima Entrada</span>
                     <span id="stat-next-stake" class="text-xl font-black font-mono text-amber-400">$1.00</span>
                     <span id="stat-matingale-step" class="text-[10px] block text-slate-400 mt-0.5">Mão Base</span>
-                </div>
-            </div>
-
-            <!-- LAST 25 DIGITS STRIP & DISTRIBUTION CHART -->
-            <div class="surface-card border border-borderBg/90 rounded-2xl p-5 space-y-4">
-                <div class="flex justify-between items-center gap-2 flex-wrap">
-                    <h3 class="text-xs font-extrabold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-list-ol text-sky-400"></i> Últimos 25 Ticks
-                    </h3>
-                    <div class="flex items-center gap-3 text-[10px] text-slate-400 font-semibold flex-wrap">
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-400 inline-block"></span> <span id="legend-low-zone">0–3 (Gatilho Over 3)</span></span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> <span id="legend-mid-zone">4–5 (Zona Neutra)</span></span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-red-500 inline-block"></span> <span id="legend-high-zone">6–9 (Gatilho Under 6)</span></span>
-                    </div>
-                </div>
-
-                <div id="digits-strip" class="flex items-center gap-1.5 overflow-x-auto pb-2 pt-1">
-                    <span class="text-xs text-slate-500 italic">Aguardando dados de ticks...</span>
-                </div>
-
-                <div>
-                    <span class="text-[11px] text-slate-400 font-semibold block mb-2">Frequência de Dígitos (Últimos 25 Ticks)</span>
-                    <div class="h-32 w-full">
-                        <canvas id="digitChart"></canvas>
-                    </div>
                 </div>
             </div>
 
@@ -677,6 +666,177 @@
 
         let selectedBotStrategy = 'digits';
         let activeTradeMode = 'digits';
+
+        // Gestão de banca independente por bot
+        const botBankrollProfiles = {
+            digits: {
+                bankroll: 100.00,
+                initialStake: 1.00,
+                martingaleFactor: 3.4,
+                maxMartingale: 8,
+                goalMode: 'money', // 'money' | 'percent'
+                stopWin: 10.00,
+                stopLoss: 15.00,
+                targetWins: 3
+            },
+            agile: {
+                bankroll: 100.00,
+                initialStake: 1.00,
+                martingaleFactor: 2.0,
+                maxMartingale: 6,
+                goalMode: 'money', // 'money' | 'percent'
+                stopWin: 10.00,
+                stopLoss: 15.00,
+                targetWins: 3
+            }
+        };
+
+        function getActiveBankrollProfile() {
+            return botBankrollProfiles[selectedBotStrategy] || botBankrollProfiles.digits;
+        }
+
+        function saveCurrentBankrollInputsToProfile() {
+            const profile = getActiveBankrollProfile();
+            const bankrollVal = parseFloat(document.getElementById('bot-bankroll')?.value);
+            const stakeVal = parseFloat(document.getElementById('initial-stake')?.value);
+            const factorVal = parseFloat(document.getElementById('martingale-factor')?.value);
+            const maxGalesVal = parseInt(document.getElementById('max-martingale')?.value, 10);
+            const stopWinVal = parseFloat(document.getElementById('stop-win')?.value);
+            const stopLossVal = parseFloat(document.getElementById('stop-loss')?.value);
+            const targetWinsVal = parseInt(document.getElementById('target-wins')?.value, 10);
+
+            if (Number.isFinite(bankrollVal) && bankrollVal > 0) profile.bankroll = bankrollVal;
+            if (Number.isFinite(stakeVal) && stakeVal >= 0.35) profile.initialStake = stakeVal;
+            if (Number.isFinite(factorVal) && factorVal > 0) profile.martingaleFactor = factorVal;
+            if (Number.isFinite(maxGalesVal) && maxGalesVal >= 0) profile.maxMartingale = maxGalesVal;
+            if (Number.isFinite(stopWinVal) && stopWinVal > 0) profile.stopWin = stopWinVal;
+            if (Number.isFinite(stopLossVal) && stopLossVal > 0) profile.stopLoss = stopLossVal;
+            if (Number.isFinite(targetWinsVal) && targetWinsVal >= 1) profile.targetWins = targetWinsVal;
+
+            if (selectedBotStrategy === 'agile') {
+                const agileStakeEl = document.getElementById('agile-stake');
+                if (agileStakeEl && Number.isFinite(profile.initialStake)) {
+                    agileStakeEl.value = profile.initialStake.toFixed(2);
+                }
+            }
+        }
+
+        function loadBankrollProfileToInputs(botKey) {
+            const profile = botBankrollProfiles[botKey] || botBankrollProfiles.digits;
+            const badge = document.getElementById('bankroll-bot-badge');
+            if (badge) {
+                badge.innerText = botKey === 'agile' ? 'Bot 2 · Impulso / Fluxo' : 'Bot 1 · Dígitos';
+                badge.className = botKey === 'agile'
+                    ? 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                    : 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+            }
+
+            document.getElementById('bot-bankroll').value = Number(profile.bankroll).toFixed(2);
+            document.getElementById('initial-stake').value = Number(profile.initialStake).toFixed(2);
+            document.getElementById('martingale-factor').value = String(profile.martingaleFactor);
+            document.getElementById('max-martingale').value = String(profile.maxMartingale);
+            document.getElementById('stop-win').value = String(profile.stopWin);
+            document.getElementById('stop-loss').value = String(profile.stopLoss);
+            document.getElementById('target-wins').value = String(profile.targetWins);
+
+            if (botKey === 'agile') {
+                const agileStakeEl = document.getElementById('agile-stake');
+                if (agileStakeEl) agileStakeEl.value = Number(profile.initialStake).toFixed(2);
+            }
+
+            applyGoalModeUI(profile.goalMode);
+        }
+
+        function setGoalMode(mode) {
+            if (mode !== 'money' && mode !== 'percent') return;
+            const profile = getActiveBankrollProfile();
+            profile.goalMode = mode;
+            applyGoalModeUI(mode);
+            updateMetricsUI();
+        }
+
+        function applyGoalModeUI(mode) {
+            const btnMoney = document.getElementById('btn-goal-money');
+            const btnPercent = document.getElementById('btn-goal-percent');
+            const lblWin = document.getElementById('label-stop-win');
+            const lblLoss = document.getElementById('label-stop-loss');
+
+            const isPercent = mode === 'percent';
+            if (btnMoney) {
+                btnMoney.setAttribute('aria-pressed', String(!isPercent));
+                btnMoney.className = !isPercent
+                    ? 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-amber-500 text-slate-950 transition'
+                    : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition';
+            }
+            if (btnPercent) {
+                btnPercent.setAttribute('aria-pressed', String(isPercent));
+                btnPercent.className = isPercent
+                    ? 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-amber-500 text-slate-950 transition'
+                    : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition';
+            }
+            if (lblWin) lblWin.innerText = isPercent ? 'Meta Lucro (%)' : 'Meta Lucro ($)';
+            if (lblLoss) lblLoss.innerText = isPercent ? 'Stop Loss (%)' : 'Stop Loss ($)';
+            updateGoalEquivalentReadout();
+        }
+
+        function getEffectiveRiskThresholds(botKey = selectedBotStrategy) {
+            const profile = botBankrollProfiles[botKey] || botBankrollProfiles.digits;
+            const bankrollBase = Math.max(0.01, parseFloat(profile.bankroll) || 100.00);
+            const rawWin = Math.max(0, parseFloat(profile.stopWin) || 0);
+            const rawLoss = Math.max(0, parseFloat(profile.stopLoss) || 0);
+
+            if (profile.goalMode === 'percent') {
+                return {
+                    mode: 'percent',
+                    bankrollBase,
+                    winPct: rawWin,
+                    lossPct: rawLoss,
+                    stopWinMoney: parseFloat(((bankrollBase * rawWin) / 100).toFixed(2)),
+                    stopLossMoney: parseFloat(((bankrollBase * rawLoss) / 100).toFixed(2))
+                };
+            }
+
+            return {
+                mode: 'money',
+                bankrollBase,
+                winPct: parseFloat(((rawWin / bankrollBase) * 100).toFixed(2)),
+                lossPct: parseFloat(((rawLoss / bankrollBase) * 100).toFixed(2)),
+                stopWinMoney: rawWin,
+                stopLossMoney: rawLoss
+            };
+        }
+
+        function updateGoalEquivalentReadout() {
+            const el = document.getElementById('goal-equivalent-value');
+            if (!el) return;
+            const thresholds = getEffectiveRiskThresholds(selectedBotStrategy);
+            if (thresholds.mode === 'percent') {
+                el.innerText = `+$${thresholds.stopWinMoney.toFixed(2)} (${thresholds.winPct.toFixed(1)}%) · Stop -$${thresholds.stopLossMoney.toFixed(2)}`;
+            } else {
+                el.innerText = `+$${thresholds.stopWinMoney.toFixed(2)} · Stop -$${thresholds.stopLossMoney.toFixed(2)} (${thresholds.lossPct.toFixed(1)}%)`;
+            }
+        }
+
+        function syncBotBankrollWithBalance() {
+            const currentBal = Number.isFinite(balance) && balance > 0 ? balance : 100.00;
+            const profile = getActiveBankrollProfile();
+            profile.bankroll = parseFloat(currentBal.toFixed(2));
+            document.getElementById('bot-bankroll').value = profile.bankroll.toFixed(2);
+            onBankrollConfigChange();
+            showToast(`Banca do bot sincronizada com $${profile.bankroll.toFixed(2)}.`, 'info');
+        }
+
+        function onBankrollConfigChange() {
+            saveCurrentBankrollInputsToProfile();
+            updateGoalEquivalentReadout();
+            const profile = getActiveBankrollProfile();
+            if (!isBotRunning && !isTradeInProgress) {
+                currentStake = profile.initialStake;
+                updateMetricsUI();
+                updateDigitStatusPanel();
+                updateAgileCycleBadge();
+            }
+        }
 
         let candlesM1 = [];
         let candleRequestGranularity = new Map();
@@ -755,7 +915,10 @@
                 showToast('Pare o robô e aguarde a operação atual antes de trocar.', 'warning');
                 return;
             }
+            saveCurrentBankrollInputsToProfile();
             selectedBotStrategy = mode;
+            loadBankrollProfileToInputs(mode);
+
             document.getElementById('trigger-card').classList.toggle('hidden', mode !== 'digits');
             document.getElementById('agile-monitor-card').classList.toggle('hidden', mode !== 'agile');
 
@@ -797,35 +960,41 @@
             agileLastSignal = null;
             martingaleStep = 0;
 
+            const activeProfile = getActiveBankrollProfile();
+            currentStake = activeProfile.initialStake;
+
             if (mode === 'agile') {
-                syncAgileStake();
                 updateAgileMonitorUI();
+                updateMetricsUI();
                 showToast('Bot 2 · Micro-Impulso / Fluxo selecionado.', 'info');
             } else {
-                currentStake = parseFloat(document.getElementById('initial-stake').value) || 1.00;
+                updateDigitStatusPanel();
                 updateMetricsUI();
                 showToast('Bot 1 · Dígitos selecionado.', 'info');
             }
         }
 
         function getAgileBaseStake() {
+            const profile = botBankrollProfiles.agile;
             const el = document.getElementById('agile-stake');
-            return Math.max(0.35, parseFloat(el?.value) || 1.00);
+            const val = el ? parseFloat(el.value) : profile.initialStake;
+            const safe = Math.max(0.35, Number.isFinite(val) ? val : profile.initialStake);
+            profile.initialStake = safe;
+            return safe;
         }
 
         function syncAgileStake() {
             const val = getAgileBaseStake();
-            const initStakeInput = document.getElementById('initial-stake');
-            if (initStakeInput && selectedBotStrategy === 'agile') {
-                initStakeInput.value = val.toFixed(2);
-            }
-            if (!isBotRunning && selectedBotStrategy === 'agile') {
-                agileCycleLoss = 0;
-                agileLastSignal = null;
-                martingaleStep = 0;
-                currentStake = val;
-                updateAgileCycleBadge();
-                updateMetricsUI();
+            if (selectedBotStrategy === 'agile') {
+                document.getElementById('initial-stake').value = val.toFixed(2);
+                if (!isBotRunning) {
+                    agileCycleLoss = 0;
+                    agileLastSignal = null;
+                    martingaleStep = 0;
+                    currentStake = val;
+                    updateAgileCycleBadge();
+                    updateMetricsUI();
+                }
             }
         }
 
@@ -852,7 +1021,7 @@
         function updateAgileCycleBadge() {
             const cycleEl = document.getElementById('agile-cycle-status');
             const detailEl = document.getElementById('agile-cycle-detail');
-            const maxGales = Math.max(0, parseInt(document.getElementById('max-martingale')?.value ?? '8', 10) || 0);
+            const maxGales = Math.max(0, parseInt(botBankrollProfiles.agile.maxMartingale ?? 6, 10) || 0);
             if (!cycleEl) return;
             if (agileCycleLoss > 0 && martingaleStep > 0) {
                 cycleEl.innerText = `Gale ${martingaleStep}/${maxGales} · Próx: $${currentStake.toFixed(2)}`;
@@ -1178,11 +1347,12 @@
         }
 
         window.onload = function () {
-            initDigitChart();
+            loadBankrollProfileToInputs('digits');
             updateDigitZoneLegend();
             updateTriggerUI(requiredTriggerTicks);
             updateDigitStatusPanel();
             updateAgileMonitorUI();
+            updateMetricsUI();
             startDemoSimulation();
         };
 
@@ -1797,40 +1967,19 @@
         }
 
         function updateDigitZoneLegend() {
-            const lowEl = document.getElementById('legend-low-zone');
-            const midEl = document.getElementById('legend-mid-zone');
-            const highEl = document.getElementById('legend-high-zone');
-            if (lowEl) lowEl.innerText = `0–${overBarrier} (Gatilho Over ${overBarrier})`;
-            if (highEl) highEl.innerText = `${underBarrier}–9 (Gatilho Under ${underBarrier})`;
-            if (midEl) {
-                if (overBarrier + 1 <= underBarrier - 1) {
-                    midEl.innerText = `${overBarrier + 1}–${underBarrier - 1} (Zona Neutra)`;
-                } else {
-                    midEl.innerText = 'Sem Zona Neutra';
-                }
-            }
             const rulesContract = document.getElementById('rules-contract-label');
             const rulesWin = document.getElementById('rules-winning-digits');
             if (rulesContract) rulesContract.innerText = `Acima de ${overBarrier} e Abaixo de ${underBarrier}`;
             if (rulesWin) rulesWin.innerText = `Acima de ${overBarrier}: ${overBarrier + 1}–9 | Abaixo de ${underBarrier}: 0–${underBarrier - 1}`;
-
-            if (digitChart) {
-                digitChart.data.datasets[0].backgroundColor = Array.from({ length: 10 }, (_, d) => {
-                    if (d <= overBarrier && d >= underBarrier) return '#a855f7';
-                    if (d <= overBarrier) return '#f59e0b';
-                    if (d >= underBarrier) return '#ff3d71';
-                    return '#00e676';
-                });
-                digitChart.update('none');
-            }
         }
 
         function updateDigitStatusPanel() {
             const virtEl = document.getElementById('digit-virtual-status');
             const probEl = document.getElementById('digit-prob-status');
             const recEl = document.getElementById('digit-recovery-status');
-            const baseStake = parseFloat(document.getElementById('initial-stake')?.value) || 1.00;
-            const maxGales = Math.max(0, parseInt(document.getElementById('max-martingale')?.value ?? '8', 10) || 0);
+            const profile = botBankrollProfiles.digits;
+            const baseStake = parseFloat(profile.initialStake) || 1.00;
+            const maxGales = Math.max(0, parseInt(profile.maxMartingale ?? 8, 10) || 0);
 
             if (virtEl) {
                 if (virtualLossRequired === 0) {
@@ -1886,7 +2035,6 @@
             updateDigitZoneLegend();
             updateTriggerUI(requiredTriggerTicks);
             updateDigitStatusPanel();
-            renderDigitsStrip();
             addLog(`Dígitos atualizados: Acima de ${overBarrier} (gatilho 0–${overBarrier}) | Abaixo de ${underBarrier} (gatilho ${underBarrier}–9).`, 'SISTEMA');
         }
 
@@ -2036,8 +2184,6 @@
                 : (lastDigit <= overBarrier
                     ? 'text-3xl font-black text-amber-400 font-mono my-0.5'
                     : 'text-3xl font-black text-red-400 font-mono my-0.5');
-            renderDigitsStrip();
-            updateDigitChart();
             updateTriggerUI(requiredCount);
             updateDigitStatusPanel();
         }
@@ -2097,71 +2243,6 @@
                     slotVal.className = 'text-sm font-mono font-bold text-slate-600';
                 }
             }
-        }
-
-        function renderDigitsStrip() {
-            const container = document.getElementById('digits-strip');
-            if (last25Digits.length === 0) return;
-
-            container.innerHTML = '';
-            last25Digits.forEach((digit, idx) => {
-                const pill = document.createElement('div');
-                let bgClass = 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400';
-                if (digit <= overBarrier && digit >= underBarrier) {
-                    bgClass = 'bg-purple-500/15 border-purple-500/35 text-purple-300 font-black';
-                } else if (digit <= overBarrier) {
-                    bgClass = 'bg-amber-500/15 border-amber-500/35 text-amber-400 font-black';
-                } else if (digit >= underBarrier) {
-                    bgClass = 'bg-red-500/15 border-red-500/35 text-red-400 font-black';
-                }
-
-                pill.className = `min-w-[28px] h-8 rounded-lg border ${bgClass} flex items-center justify-center font-mono text-xs font-bold transition transform hover:scale-105`;
-                pill.innerText = digit;
-
-                if (idx === last25Digits.length - 1) {
-                    pill.classList.add('ring-2', 'ring-white');
-                }
-
-                container.appendChild(pill);
-            });
-        }
-
-        function initDigitChart() {
-            const ctx = document.getElementById('digitChart').getContext('2d');
-            digitChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
-                    datasets: [{
-                        data: Array(10).fill(0),
-                        backgroundColor: Array.from({ length: 10 }, (_, d) => {
-                            if (d <= overBarrier && d >= underBarrier) return '#a855f7';
-                            if (d <= overBarrier) return '#f59e0b';
-                            if (d >= underBarrier) return '#ff3d71';
-                            return '#00e676';
-                        }),
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10, weight: 'bold' } } },
-                        y: { display: false }
-                    }
-                }
-            });
-        }
-
-        function updateDigitChart() {
-            if (!digitChart) return;
-            const counts = Array(10).fill(0);
-            last25Digits.forEach(d => counts[d]++);
-
-            digitChart.data.datasets[0].data = counts;
-            digitChart.update('none');
         }
 
         function executeDigitTrade(direction, triggerSeq = [], isGale = false) {
@@ -2228,13 +2309,15 @@
         }
 
         function handleContractResult(isWin, profit, resultDigit, triggerSeq = [], direction = activeTradeDirection || 'under', isGale = activeTradeIsGale, tradeStake = activeTradeStake || currentStake, tradeMode = activeTradeMode) {
+            const profile = botBankrollProfiles[tradeMode] || botBankrollProfiles.digits;
             const initialStakeConfig = tradeMode === 'agile'
                 ? getAgileBaseStake()
-                : (parseFloat(document.getElementById('initial-stake').value) || 1.00);
-            const targetWins = parseInt(document.getElementById('target-wins').value) || 3;
-            const stopWin = parseFloat(document.getElementById('stop-win').value) || 10;
-            const stopLoss = parseFloat(document.getElementById('stop-loss').value) || 15;
-            const rawMaxGales = parseInt(document.getElementById('max-martingale').value, 10);
+                : (parseFloat(profile.initialStake) || 1.00);
+            const targetWins = parseInt(profile.targetWins, 10) || 3;
+            const risk = getEffectiveRiskThresholds(tradeMode);
+            const stopWin = risk.stopWinMoney;
+            const stopLoss = risk.stopLossMoney;
+            const rawMaxGales = parseInt(profile.maxMartingale, 10);
             const maxGales = Number.isNaN(rawMaxGales) ? 8 : Math.max(0, rawMaxGales);
 
             highDigitSequence = [];
@@ -2293,9 +2376,10 @@
                     return;
                 }
 
-                if (totalProfit >= stopWin) {
-                    addLog(`STOP WIN ATINGIDO! Lucro: +$${totalProfit.toFixed(2)}.`, 'WIN');
-                    showToast(`STOP WIN ATINGIDO! (+$${totalProfit.toFixed(2)})`, 'success');
+                if (stopWin > 0 && totalProfit >= stopWin) {
+                    const goalLabel = risk.mode === 'percent' ? `${risk.winPct.toFixed(1)}% (+$${stopWin.toFixed(2)})` : `+$${stopWin.toFixed(2)}`;
+                    addLog(`META DE LUCRO ATINGIDA (${goalLabel})! Lucro: +$${totalProfit.toFixed(2)}.`, 'WIN');
+                    showToast(`META DE LUCRO ATINGIDA! (+$${totalProfit.toFixed(2)})`, 'success');
                     stopBot();
                     return;
                 }
@@ -2306,7 +2390,7 @@
                 showToast(`LOSS (-$${Math.abs(profit).toFixed(2)})`, 'danger');
                 playSound('loss');
 
-                if (totalProfit <= -stopLoss) {
+                if (stopLoss > 0 && totalProfit <= -stopLoss) {
                     pendingGaleDirection = null;
                     martingaleStep = 0;
                     agileCycleLoss = 0;
@@ -2317,7 +2401,8 @@
                     updateDigitStatusPanel();
                     addHistoryRecord(triggerSeq, resultDigit, isWin, profit, direction, isGale, tradeStake, tradeMode);
                     updateMetricsUI();
-                    addLog(`STOP LOSS ATINGIDO! Prejuízo: -$${Math.abs(totalProfit).toFixed(2)}.`, 'LOSS');
+                    const lossLabel = risk.mode === 'percent' ? `${risk.lossPct.toFixed(1)}% (-$${stopLoss.toFixed(2)})` : `-$${stopLoss.toFixed(2)}`;
+                    addLog(`STOP LOSS ATINGIDO (${lossLabel})! Prejuízo: -$${Math.abs(totalProfit).toFixed(2)}.`, 'LOSS');
                     showToast(`STOP LOSS ATINGIDO! (-$${Math.abs(totalProfit).toFixed(2)})`, 'danger');
                     stopBot();
                     return;
@@ -2385,26 +2470,28 @@
         }
 
         function updateMetricsUI() {
+            const profile = getActiveBankrollProfile();
+            const risk = getEffectiveRiskThresholds(selectedBotStrategy);
             const totalTrades = wins + losses;
             const winrate = totalTrades > 0 ? ((wins / totalTrades) * 100).toFixed(1) : '0.0';
-            const pnlPercent = initialBalance > 0 ? ((totalProfit / initialBalance) * 100).toFixed(2) : '0.00';
+            const pnlPercent = risk.bankrollBase > 0 ? ((totalProfit / risk.bankrollBase) * 100).toFixed(2) : '0.00';
 
             document.getElementById('stat-pnl').innerText = `${totalProfit >= 0 ? '+' : ''}$${totalProfit.toFixed(2)}`;
             document.getElementById('stat-pnl').className = `text-xl font-black font-mono ${totalProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
 
-            document.getElementById('stat-pnl-percent').innerText = `(${totalProfit >= 0 ? '+' : ''}${pnlPercent}%)`;
+            document.getElementById('stat-pnl-percent').innerText = `(${totalProfit >= 0 ? '+' : ''}${pnlPercent}% da banca)`;
             document.getElementById('stat-pnl-percent').className = `text-[10px] block font-semibold mt-0.5 ${totalProfit >= 0 ? 'text-emerald-400/80' : 'text-red-400/80'}`;
 
             document.getElementById('stat-winrate').innerText = `${winrate}%`;
             document.getElementById('stat-trades-count').innerText = `${totalTrades} operações`;
 
             document.getElementById('stat-wins').innerText = wins;
-            const targetWinsVal = parseInt(document.getElementById('target-wins').value) || 3;
+            const targetWinsVal = parseInt(profile.targetWins, 10) || 3;
             document.getElementById('stat-target-wins').innerText = targetWinsVal;
             document.getElementById('stat-losses-count').innerText = `Derrotas: ${losses}`;
 
             document.getElementById('stat-next-stake').innerText = `$${currentStake.toFixed(2)}`;
-            const rawMaxGalesUI = parseInt(document.getElementById('max-martingale')?.value ?? '8', 10);
+            const rawMaxGalesUI = parseInt(profile.maxMartingale ?? 8, 10);
             const maxGalesUI = Number.isNaN(rawMaxGalesUI) ? 8 : Math.max(0, rawMaxGalesUI);
 
             if (selectedBotStrategy === 'agile') {
@@ -2416,6 +2503,8 @@
                     ? `Gale ${martingaleStep}/${maxGalesUI}`
                     : 'Mão Base';
             }
+
+            updateGoalEquivalentReadout();
         }
 
         function addHistoryRecord(triggerSeq, exitDigit, isWin, profit, direction = 'under', isGale = false, tradeStake = currentStake, tradeMode = 'digits') {
@@ -2459,7 +2548,9 @@
         }
 
         function startBot() {
-            const targetWins = parseInt(document.getElementById('target-wins').value);
+            saveCurrentBankrollInputsToProfile();
+            const profile = getActiveBankrollProfile();
+            const targetWins = parseInt(profile.targetWins, 10);
             if (!targetWins || targetWins < 1) {
                 showToast('Informe uma meta de vitórias válida (mínimo 1).', 'warning');
                 return;
@@ -2492,7 +2583,7 @@
                 }
                 updateAgileMonitorUI();
             } else {
-                const initialStake = parseFloat(document.getElementById('initial-stake').value);
+                const initialStake = parseFloat(profile.initialStake);
                 if (!initialStake || initialStake < 0.35) {
                     showToast('Entrada inicial mínima recomendada é $0.35.', 'warning');
                     return;
@@ -2527,10 +2618,10 @@
                 document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse inline-block"></span> Bot 2 · ${modeLabel} · Base $${currentStake.toFixed(2)}`;
                 const agState = document.getElementById('agile-bot-state');
                 if (agState) agState.innerText = 'Ativo · Monitorando 1m';
-                addLog(`Bot 2 · CALL / PUT Ágil (${modeLabel}) INICIADO! Base: $${currentStake.toFixed(2)} | Meta: ${targetWins} vitórias.`, 'SISTEMA');
+                addLog(`Bot 2 · CALL / PUT Ágil (${modeLabel}) INICIADO! Banca: $${profile.bankroll.toFixed(2)} · Base: $${currentStake.toFixed(2)} | Meta: ${targetWins} vitórias.`, 'SISTEMA');
             } else {
                 document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Ativo · Monitorando Gatilhos (${requiredTriggerTicks} ticks)`;
-                addLog(`Bot de Dígitos INICIADO! Base: $${currentStake.toFixed(2)} | Meta: ${targetWins} vitórias.`, 'SISTEMA');
+                addLog(`Bot de Dígitos INICIADO! Banca: $${profile.bankroll.toFixed(2)} · Base: $${currentStake.toFixed(2)} | Meta: ${targetWins} vitórias.`, 'SISTEMA');
             }
             showToast('Robô iniciado!', 'success');
         }
@@ -2562,12 +2653,13 @@
             virtualLossCount = 0;
             pendingVirtualCheck = null;
             martingaleStep = 0;
+            const profile = getActiveBankrollProfile();
             if (selectedBotStrategy === 'agile') {
                 currentStake = getAgileBaseStake();
                 updateAgileCycleBadge();
                 updateAgileMonitorUI();
             } else {
-                currentStake = parseFloat(document.getElementById('initial-stake').value) || 1.00;
+                currentStake = parseFloat(profile.initialStake) || 1.00;
             }
             updateMetricsUI();
             updateDigitStatusPanel();
@@ -2619,9 +2711,10 @@
             highTriggerLogged = false;
             lowTriggerLogged = false;
             settledContractIds.clear();
+            const profile = getActiveBankrollProfile();
             currentStake = selectedBotStrategy === 'agile'
                 ? getAgileBaseStake()
-                : (parseFloat(document.getElementById('initial-stake').value) || 1.00);
+                : (parseFloat(profile.initialStake) || 1.00);
             initialBalance = balance;
 
             document.getElementById('trade-history-body').innerHTML = `
