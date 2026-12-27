@@ -695,6 +695,7 @@
         let selectedAccountMode = 'demo';
         let availableDerivAccounts = [];
         let settledContractIds = new Set();
+        let recentHistoryKeys = new Map();
         let connectedAccountMode = null;
         let connectedAccountId = null;
 
@@ -889,9 +890,9 @@
         let isBotPaused = false;
 
         // Configuração Bot 1
-        let triggerSequenceMode = 'custom'; // 'none' | 'custom'
-        let requiredTriggerTicks = 3; // 0 quando 'none', ou 1..10 quando 'custom'
-        let digitTriggerType = 'ticks'; // 'ticks' | 'virtual_loss'
+        let triggerSequenceMode = 'custom';
+        let requiredTriggerTicks = 3;
+        let digitTriggerType = 'ticks';
         let overBarrier = 3;
         let underBarrier = 6;
         let virtualLossRequired = 1;
@@ -2158,11 +2159,9 @@
         }
 
         function passesBothStrategyReadings(direction, triggerSeq) {
-            // Leitura 1: sequência de ticks (quando modo 'none', não exige sequência prévia)
             const ticksOk = requiredTriggerTicks <= 0 || triggerSeq.length >= requiredTriggerTicks;
             if (!ticksOk) return false;
 
-            // Leitura 2: filtro de probabilidade nos últimos 25 ticks (quando habilitado)
             if (digitProbExtraPct > 0 && !passesProbabilityFilter(direction)) {
                 const stats = getDigitZoneStats();
                 if (stats.total < 15) {
@@ -2188,7 +2187,6 @@
             const requiredCount = requiredTriggerTicks;
             let justTriggeredFromVirtual = false;
 
-            // Verifica teste de Loss Virtual em andamento
             if (selectedBotStrategy === 'digits' && isBotRunning && !isBotPaused && !isTradeInProgress && pendingVirtualCheck) {
                 const vDir = pendingVirtualCheck.direction;
                 const vSeq = pendingVirtualCheck.triggerSeq;
@@ -2197,7 +2195,6 @@
                 const virtualWin = vDir === 'over' ? (lastDigit > overBarrier) : (lastDigit < underBarrier);
                 if (virtualWin) {
                     if (digitTriggerType === 'virtual_loss') {
-                        // No modo Gatilho por Loss Virtual, uma vitória virtual apenas mantém o contador até atingir o alvo de losses virtuais
                         addLog(`Virtual WIN (dígito ${lastDigit}) · Contador de Loss Virtual segue em ${virtualLossCount}/${virtualLossRequired}.`, 'SISTEMA');
                     } else {
                         virtualLossCount = 0;
@@ -2252,7 +2249,6 @@
                     let candidateSeq = [];
 
                     if (requiredCount <= 0) {
-                        // Sem sequência prévia: avalia direção conforme o último dígito
                         if (lastDigit <= overBarrier) {
                             candidateDir = 'over';
                             candidateSeq = [lastDigit];
@@ -2471,35 +2467,20 @@
                 showToast(`WIN! (+$${profit.toFixed(2)})`, 'success');
                 playSound('win');
 
-                if (tradeMode === 'digits' && digitCycleLoss > 0) {
-                    digitCycleLoss = Math.max(0, parseFloat((digitCycleLoss - profit).toFixed(2)));
-                    if (digitCycleLoss <= 0.05) {
-                        digitCycleLoss = 0;
-                        martingaleStep = 0;
-                        currentStake = initialStakeConfig;
-                        pendingGaleDirection = null;
-                        virtualLossCount = 0;
-                        addLog(`Recuperação concluída! Voltando para a mão base ($${currentStake.toFixed(2)}).`, 'WIN');
-                    } else {
-                        martingaleStep = Math.max(2, martingaleStep - 1);
-                        currentStake = computeDigitRecoveryStake(initialStakeConfig, direction);
-                        pendingGaleDirection = isBotRunning ? direction : null;
-                        addLog(`Recuperação parcial! Restam $${digitCycleLoss.toFixed(2)} · Próxima entrada: $${currentStake.toFixed(2)}.`, 'SISTEMA');
-                    }
+                // Ao vencer em recuperação/Gale, encerra o ciclo e volta direto para a mão base
+                martingaleStep = 0;
+                agileCycleLoss = 0;
+                agileLastSignal = null;
+                digitCycleLoss = 0;
+                virtualLossCount = 0;
+                pendingVirtualCheck = null;
+                pendingGaleDirection = null;
+                currentStake = initialStakeConfig;
+
+                if (tradeMode === 'digits') {
                     updateDigitStatusPanel();
-                } else {
-                    martingaleStep = 0;
-                    agileCycleLoss = 0;
-                    agileLastSignal = null;
-                    currentStake = initialStakeConfig;
-                    pendingGaleDirection = null;
-                    if (tradeMode === 'digits') {
-                        digitCycleLoss = 0;
-                        virtualLossCount = 0;
-                        updateDigitStatusPanel();
-                    }
-                    updateAgileCycleBadge();
                 }
+                updateAgileCycleBadge();
 
                 addHistoryRecord(triggerSeq, resultDigit, isWin, profit, direction, isGale, tradeStake, tradeMode);
                 updateMetricsUI();
@@ -2588,10 +2569,10 @@
                     updateDigitStatusPanel();
                     addLog(`Gale ${martingaleStep}/${maxGales} preparado · Perda ciclo: $${digitCycleLoss.toFixed(2)} → Próx: $${currentStake.toFixed(2)}.`, 'SISTEMA');
                 }
-            }
 
-            addHistoryRecord(triggerSeq, resultDigit, isWin, profit, direction, isGale, tradeStake, tradeMode);
-            updateMetricsUI();
+                addHistoryRecord(triggerSeq, resultDigit, isWin, profit, direction, isGale, tradeStake, tradeMode);
+                updateMetricsUI();
+            }
 
             if (isBotRunning && !isBotPaused) {
                 if (tradeMode === 'agile') {
@@ -2644,6 +2625,20 @@
         }
 
         function addHistoryRecord(triggerSeq, exitDigit, isWin, profit, direction = 'under', isGale = false, tradeStake = currentStake, tradeMode = 'digits') {
+            const nowMs = Date.now();
+            const bucketSec = Math.floor(nowMs / 1500);
+            const seqKey = Array.isArray(triggerSeq) ? triggerSeq.join(',') : '';
+            const dedupKey = `${tradeMode}|${direction}|${seqKey}|${exitDigit}|${Number(tradeStake).toFixed(2)}|${Number(profit).toFixed(2)}|${isWin ? 1 : 0}|${bucketSec}`;
+
+            // Limpa chaves antigas (> 10s)
+            for (const [k, ts] of recentHistoryKeys.entries()) {
+                if (nowMs - ts > 10000) recentHistoryKeys.delete(k);
+            }
+            if (recentHistoryKeys.has(dedupKey)) {
+                return;
+            }
+            recentHistoryKeys.set(dedupKey, nowMs);
+
             const tbody = document.getElementById('trade-history-body');
 
             if (tbody.querySelector('tr td[colspan="6"]')) {
@@ -2653,7 +2648,7 @@
             const tr = document.createElement('tr');
             tr.className = 'hover:bg-slate-800/30 transition';
 
-            const time = new Date().toLocaleTimeString();
+            const time = new Date(nowMs).toLocaleTimeString();
             const prefix = tradeMode === 'agile' ? 'BOT 2 · ' : '';
             const dirText = tradeMode === 'agile'
                 ? (direction === 'call' ? `${prefix}CALL` : `${prefix}PUT`)
@@ -2837,6 +2832,7 @@
             highDigitSequence = [];
             lowDigitSequence = [];
             settledContractIds.clear();
+            recentHistoryKeys.clear();
             const profile = getActiveBankrollProfile();
             currentStake = selectedBotStrategy === 'agile'
                 ? getAgileBaseStake()
@@ -3010,3 +3006,6 @@
     </script>
 </body>
 </html>
+```[cite: 2]
+
+Salve este arquivo como o seu `index` e rode um novo teste para verificar se o histórico continua limpo sem linhas repetidas e se a entrada volta direto para a mão base após um `WIN` em recuperação[cite: 2, 4].
