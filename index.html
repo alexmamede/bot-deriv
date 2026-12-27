@@ -387,12 +387,19 @@
                         <i class="fa-solid fa-radar text-amber-400"></i> <span id="trigger-title">Gatilhos: 3 ticks baixos (0–3) ou altos (6–9)</span>
                     </h3>
                     <div class="flex flex-wrap items-center gap-2">
+                        <label for="digit-trigger-type" class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Gatilho</label>
+                        <select id="digit-trigger-type" onchange="changeDigitFilters()" class="bg-slate-950 border border-borderBg rounded-lg px-2.5 py-1.5 text-xs font-bold text-cyan-300 focus:outline-none focus:border-amber-400">
+                            <option value="ticks" selected>Ticks (Sequência)</option>
+                            <option value="virtual_loss">Loss Virtual</option>
+                        </select>
+
                         <label for="trigger-count-select" class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Sequência</label>
                         <select id="trigger-count-select" onchange="changeTriggerTicks()" class="bg-slate-950 border border-borderBg rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400">
-                            <option value="2">2 ticks</option>
-                            <option value="3" selected>3 ticks</option>
-                            <option value="4">4 ticks</option>
+                            <option value="none">Nenhum</option>
+                            <option value="custom" selected>1 a 10</option>
                         </select>
+                        <input id="trigger-ticks-input" type="number" min="1" max="10" step="1" value="3" oninput="changeTriggerTicks()" onchange="changeTriggerTicks()" class="w-14 bg-slate-950 border border-borderBg rounded-lg px-2 py-1 text-xs font-mono font-bold text-amber-300 text-center focus:outline-none focus:border-amber-400" title="Quantidade de ticks (1 a 10)">
+
                         <span id="trigger-status-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-borderBg">
                             Aguardando Sequência (0/3)
                         </span>
@@ -429,6 +436,9 @@
                             <option value="0">Desligado (0)</option>
                             <option value="1" selected>1 Loss Virtual</option>
                             <option value="2">2 Losses Virtuais</option>
+                            <option value="3">3 Losses Virtuais</option>
+                            <option value="4">4 Losses Virtuais</option>
+                            <option value="5">5 Losses Virtuais</option>
                         </select>
                     </label>
                     <label class="rounded-xl bg-slate-950/75 border border-borderBg/80 p-2.5">
@@ -474,6 +484,30 @@
                             <div id="slot-3" class="hidden h-14 rounded-xl bg-slate-950/80 border border-borderBg flex flex-col items-center justify-center transition">
                                 <span class="text-[9px] text-slate-500 uppercase font-semibold">4º Gatilho</span>
                                 <span id="slot-val-3" class="text-sm font-mono font-bold text-slate-600">-</span>
+                            </div>
+                            <div id="slot-4" class="hidden h-14 rounded-xl bg-slate-950/80 border border-borderBg flex flex-col items-center justify-center transition">
+                                <span class="text-[9px] text-slate-500 uppercase font-semibold">5º Gatilho</span>
+                                <span id="slot-val-4" class="text-sm font-mono font-bold text-slate-600">-</span>
+                            </div>
+                            <div id="slot-5" class="hidden h-14 rounded-xl bg-slate-950/80 border border-borderBg flex flex-col items-center justify-center transition">
+                                <span class="text-[9px] text-slate-500 uppercase font-semibold">6º Gatilho</span>
+                                <span id="slot-val-5" class="text-sm font-mono font-bold text-slate-600">-</span>
+                            </div>
+                            <div id="slot-6" class="hidden h-14 rounded-xl bg-slate-950/80 border border-borderBg flex flex-col items-center justify-center transition">
+                                <span class="text-[9px] text-slate-500 uppercase font-semibold">7º Gatilho</span>
+                                <span id="slot-val-6" class="text-sm font-mono font-bold text-slate-600">-</span>
+                            </div>
+                            <div id="slot-7" class="hidden h-14 rounded-xl bg-slate-950/80 border border-borderBg flex flex-col items-center justify-center transition">
+                                <span class="text-[9px] text-slate-500 uppercase font-semibold">8º Gatilho</span>
+                                <span id="slot-val-7" class="text-sm font-mono font-bold text-slate-600">-</span>
+                            </div>
+                            <div id="slot-8" class="hidden h-14 rounded-xl bg-slate-950/80 border border-borderBg flex flex-col items-center justify-center transition">
+                                <span class="text-[9px] text-slate-500 uppercase font-semibold">9º Gatilho</span>
+                                <span id="slot-val-8" class="text-sm font-mono font-bold text-slate-600">-</span>
+                            </div>
+                            <div id="slot-9" class="hidden h-14 rounded-xl bg-slate-950/80 border border-borderBg flex flex-col items-center justify-center transition">
+                                <span class="text-[9px] text-slate-500 uppercase font-semibold">10º Gatilho</span>
+                                <span id="slot-val-9" class="text-sm font-mono font-bold text-slate-600">-</span>
                             </div>
                         </div>
                     </div>
@@ -674,7 +708,7 @@
                 initialStake: 1.00,
                 martingaleFactor: 3.4,
                 maxMartingale: 8,
-                goalMode: 'money', // 'money' | 'percent'
+                goalMode: 'money',
                 stopWin: 10.00,
                 stopLoss: 15.00,
                 targetWins: 3
@@ -684,7 +718,7 @@
                 initialStake: 1.00,
                 martingaleFactor: 2.0,
                 maxMartingale: 6,
-                goalMode: 'money', // 'money' | 'percent'
+                goalMode: 'money',
                 stopWin: 10.00,
                 stopLoss: 15.00,
                 targetWins: 3
@@ -853,7 +887,11 @@
         let isDemoMode = true;
         let isBotRunning = false;
         let isBotPaused = false;
-        let requiredTriggerTicks = 3;
+
+        // Configuração Bot 1
+        let triggerSequenceMode = 'custom'; // 'none' | 'custom'
+        let requiredTriggerTicks = 3; // 0 quando 'none', ou 1..10 quando 'custom'
+        let digitTriggerType = 'ticks'; // 'ticks' | 'virtual_loss'
         let overBarrier = 3;
         let underBarrier = 6;
         let virtualLossRequired = 1;
@@ -878,8 +916,6 @@
         let last25Digits = [];
         let highDigitSequence = [];
         let lowDigitSequence = [];
-        let highTriggerLogged = false;
-        let lowTriggerLogged = false;
         let isTradeInProgress = false;
         let activeTradeDirection = null;
         let activeTradeTriggerSequence = [];
@@ -888,7 +924,6 @@
         let pendingGaleDirection = null;
 
         let simInterval = null;
-        let digitChart = null;
 
         function toggleBotDropdown(forceState) {
             const menu = document.getElementById('bot-dropdown-menu');
@@ -947,14 +982,7 @@
                     : 'Operando: Bot 1 · Dígitos';
             }
 
-            ['trigger-count-select', 'digit-over-barrier', 'digit-under-barrier'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.disabled = mode !== 'digits' || isBotRunning;
-                    el.classList.toggle('opacity-50', el.disabled);
-                    el.classList.toggle('cursor-not-allowed', el.disabled);
-                }
-            });
+            syncBot1ControlsDisabledState();
 
             agileCycleLoss = 0;
             agileLastSignal = null;
@@ -971,6 +999,25 @@
                 updateDigitStatusPanel();
                 updateMetricsUI();
                 showToast('Bot 1 · Dígitos selecionado.', 'info');
+            }
+        }
+
+        function syncBot1ControlsDisabledState() {
+            const lockAll = selectedBotStrategy !== 'digits' || isBotRunning;
+            ['digit-trigger-type', 'trigger-count-select', 'digit-over-barrier', 'digit-under-barrier', 'digit-virtual-loss', 'digit-prob-filter'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.disabled = lockAll;
+                    el.classList.toggle('opacity-50', lockAll);
+                    el.classList.toggle('cursor-not-allowed', lockAll);
+                }
+            });
+            const ticksInput = document.getElementById('trigger-ticks-input');
+            if (ticksInput) {
+                const disableTicksInput = lockAll || triggerSequenceMode === 'none';
+                ticksInput.disabled = disableTicksInput;
+                ticksInput.classList.toggle('opacity-40', disableTicksInput);
+                ticksInput.classList.toggle('cursor-not-allowed', disableTicksInput);
             }
         }
 
@@ -1348,8 +1395,9 @@
 
         window.onload = function () {
             loadBankrollProfileToInputs('digits');
+            changeDigitFilters();
+            changeTriggerTicks();
             updateDigitZoneLegend();
-            updateTriggerUI(requiredTriggerTicks);
             updateDigitStatusPanel();
             updateAgileMonitorUI();
             updateMetricsUI();
@@ -1959,7 +2007,7 @@
         function passesProbabilityFilter(direction) {
             if (digitProbExtraPct <= 0) return true;
             const stats = getDigitZoneStats();
-            if (stats.total < 15) return true;
+            if (stats.total < 15) return false;
             if (direction === 'over') {
                 return stats.lowPct >= (stats.expectedLowPct + digitProbExtraPct);
             }
@@ -1986,10 +2034,12 @@
                     virtEl.innerText = 'Desligado';
                     virtEl.className = 'text-slate-400';
                 } else if (pendingVirtualCheck) {
-                    virtEl.innerText = `Testando ${pendingVirtualCheck.direction === 'over' ? 'Over ' + overBarrier : 'Under ' + underBarrier}... (${virtualLossCount}/${virtualLossRequired})`;
+                    const dirTxt = pendingVirtualCheck.direction === 'over' ? `Over ${overBarrier}` : `Under ${underBarrier}`;
+                    virtEl.innerText = `Testando ${dirTxt} (${virtualLossCount}/${virtualLossRequired})`;
                     virtEl.className = 'text-amber-400 animate-pulse';
                 } else {
-                    virtEl.innerText = `${virtualLossCount} / ${virtualLossRequired}`;
+                    const modeTag = digitTriggerType === 'virtual_loss' ? ' [GATILHO]' : '';
+                    virtEl.innerText = `${virtualLossCount} / ${virtualLossRequired}${modeTag}`;
                     virtEl.className = virtualLossCount > 0 ? 'text-emerald-400 font-bold' : 'text-amber-300';
                 }
             }
@@ -1998,6 +2048,8 @@
                 const stats = getDigitZoneStats();
                 if (stats.total === 0) {
                     probEl.innerText = 'Baixos —% | Altos —%';
+                } else if (stats.total < 15 && digitProbExtraPct > 0) {
+                    probEl.innerText = `Coletando (${stats.total}/15t) · 0–${overBarrier}: ${stats.lowPct.toFixed(0)}% | ${underBarrier}–9: ${stats.highPct.toFixed(0)}%`;
                 } else {
                     probEl.innerText = `0–${overBarrier}: ${stats.lowPct.toFixed(0)}% | ${underBarrier}–9: ${stats.highPct.toFixed(0)}%`;
                 }
@@ -2028,8 +2080,6 @@
             underBarrier = parseInt(underSel.value, 10);
             highDigitSequence = [];
             lowDigitSequence = [];
-            highTriggerLogged = false;
-            lowTriggerLogged = false;
             virtualLossCount = 0;
             pendingVirtualCheck = null;
             updateDigitZoneLegend();
@@ -2039,30 +2089,93 @@
         }
 
         function changeDigitFilters() {
-            virtualLossRequired = parseInt(document.getElementById('digit-virtual-loss')?.value || '1', 10);
-            digitProbExtraPct = parseFloat(document.getElementById('digit-prob-filter')?.value || '6');
-            digitRecoveryProfit = Math.max(0, parseFloat(document.getElementById('digit-recovery-profit')?.value || '0.15'));
-            useCentralBarrierOnGale = Boolean(document.getElementById('digit-gale-central')?.checked);
+            const trigTypeEl = document.getElementById('digit-trigger-type');
+            const virtSel = document.getElementById('digit-virtual-loss');
+            const probSel = document.getElementById('digit-prob-filter');
+            const recProfitEl = document.getElementById('digit-recovery-profit');
+            const galeCentralEl = document.getElementById('digit-gale-central');
+
+            if (isBotRunning && trigTypeEl && trigTypeEl.value !== digitTriggerType) {
+                trigTypeEl.value = digitTriggerType;
+                showToast('Pare o bot para alterar o tipo de gatilho.', 'info');
+                return;
+            }
+
+            digitTriggerType = trigTypeEl?.value || 'ticks';
+            virtualLossRequired = parseInt(virtSel?.value || '1', 10);
+            if (digitTriggerType === 'virtual_loss' && virtualLossRequired < 1) {
+                virtualLossRequired = 1;
+                if (virtSel) virtSel.value = '1';
+            }
+
+            digitProbExtraPct = parseFloat(probSel?.value || '6');
+            digitRecoveryProfit = Math.max(0, parseFloat(recProfitEl?.value || '0.15'));
+            useCentralBarrierOnGale = Boolean(galeCentralEl?.checked);
             virtualLossCount = 0;
             pendingVirtualCheck = null;
+            updateTriggerUI(requiredTriggerTicks);
             updateDigitStatusPanel();
+        }
+
+        function getSanitizedCustomTicks() {
+            const inputEl = document.getElementById('trigger-ticks-input');
+            const raw = parseInt(inputEl?.value, 10);
+            const fallback = requiredTriggerTicks > 0 ? requiredTriggerTicks : 3;
+            const clamped = Number.isFinite(raw) ? Math.max(1, Math.min(10, raw)) : fallback;
+            if (inputEl && String(clamped) !== inputEl.value) {
+                inputEl.value = String(clamped);
+            }
+            return clamped;
         }
 
         function changeTriggerTicks() {
             const selector = document.getElementById('trigger-count-select');
+            const inputEl = document.getElementById('trigger-ticks-input');
             if (isBotRunning) {
-                selector.value = String(requiredTriggerTicks);
+                if (selector) selector.value = triggerSequenceMode;
+                if (inputEl) inputEl.value = String(requiredTriggerTicks > 0 ? requiredTriggerTicks : 3);
                 showToast('Pare o bot para alterar o número de ticks do gatilho.', 'info');
                 return;
             }
 
-            requiredTriggerTicks = parseInt(selector.value, 10);
+            triggerSequenceMode = selector?.value || 'custom';
+            syncBot1ControlsDisabledState();
+
+            if (triggerSequenceMode === 'none') {
+                requiredTriggerTicks = 0;
+                highDigitSequence = [];
+                lowDigitSequence = [];
+                updateTriggerUI(0);
+                addLog('Sequência de ticks definida como NENHUM (sem exigência de sequência prévia).', 'SISTEMA');
+                return;
+            }
+
+            requiredTriggerTicks = getSanitizedCustomTicks();
             highDigitSequence = [];
             lowDigitSequence = [];
-            highTriggerLogged = false;
-            lowTriggerLogged = false;
             updateTriggerUI(requiredTriggerTicks);
-            addLog(`Gatilhos configurados para ${requiredTriggerTicks} ticks consecutivos: baixos (0–${overBarrier}) ou altos (${underBarrier}–9).`, 'SISTEMA');
+            addLog(`Sequência configurada para ${requiredTriggerTicks} tick(s) (1 a 10 editável).`, 'SISTEMA');
+        }
+
+        function passesBothStrategyReadings(direction, triggerSeq) {
+            // Leitura 1: sequência de ticks (quando modo 'none', não exige sequência prévia)
+            const ticksOk = requiredTriggerTicks <= 0 || triggerSeq.length >= requiredTriggerTicks;
+            if (!ticksOk) return false;
+
+            // Leitura 2: filtro de probabilidade nos últimos 25 ticks (quando habilitado)
+            if (digitProbExtraPct > 0 && !passesProbabilityFilter(direction)) {
+                const stats = getDigitZoneStats();
+                if (stats.total < 15) {
+                    addLog(`Aguardando amostra mínima de 15 ticks para leitura de probabilidade (${stats.total}/15).`, 'SISTEMA');
+                } else {
+                    const pct = direction === 'over' ? stats.lowPct : stats.highPct;
+                    const reqPct = (direction === 'over' ? stats.expectedLowPct : stats.expectedHighPct) + digitProbExtraPct;
+                    addLog(`Sinal [${triggerSeq.join(', ')}] bloqueado pela 2ª leitura (Prob. 25t: ${pct.toFixed(0)}% < ${reqPct.toFixed(0)}%).`, 'SISTEMA');
+                }
+                return false;
+            }
+
+            return true;
         }
 
         function processTick(price) {
@@ -2073,8 +2186,9 @@
             if (last25Digits.length > 25) last25Digits.shift();
 
             const requiredCount = requiredTriggerTicks;
-
             let justTriggeredFromVirtual = false;
+
+            // Verifica teste de Loss Virtual em andamento
             if (selectedBotStrategy === 'digits' && isBotRunning && !isBotPaused && !isTradeInProgress && pendingVirtualCheck) {
                 const vDir = pendingVirtualCheck.direction;
                 const vSeq = pendingVirtualCheck.triggerSeq;
@@ -2082,8 +2196,13 @@
 
                 const virtualWin = vDir === 'over' ? (lastDigit > overBarrier) : (lastDigit < underBarrier);
                 if (virtualWin) {
-                    virtualLossCount = 0;
-                    addLog(`Virtual WIN (dígito ${lastDigit}). Contador de Loss Virtual zerado.`, 'SISTEMA');
+                    if (digitTriggerType === 'virtual_loss') {
+                        // No modo Gatilho por Loss Virtual, uma vitória virtual apenas mantém o contador até atingir o alvo de losses virtuais
+                        addLog(`Virtual WIN (dígito ${lastDigit}) · Contador de Loss Virtual segue em ${virtualLossCount}/${virtualLossRequired}.`, 'SISTEMA');
+                    } else {
+                        virtualLossCount = 0;
+                        addLog(`Virtual WIN (dígito ${lastDigit}). Contador de Loss Virtual zerado.`, 'SISTEMA');
+                    }
                 } else {
                     virtualLossCount++;
                     addLog(`Virtual LOSS ${virtualLossCount}/${virtualLossRequired} (dígito ${lastDigit}).`, 'GATILHO');
@@ -2091,11 +2210,9 @@
                         virtualLossCount = 0;
                         highDigitSequence = [];
                         lowDigitSequence = [];
-                        highTriggerLogged = false;
-                        lowTriggerLogged = false;
                         justTriggeredFromVirtual = true;
                         const labelDir = vDir === 'over' ? `Acima de ${overBarrier}` : `Abaixo de ${underBarrier}`;
-                        addLog(`LOSS VIRTUAL CONFIRMADO! Disparando ordem REAL em ${labelDir} (Stake: $${currentStake.toFixed(2)}).`, 'GATILHO');
+                        addLog(`GATILHO LOSS VIRTUAL ATINGIDO! Disparando ordem REAL em ${labelDir} (Stake: $${currentStake.toFixed(2)}).`, 'GATILHO');
                         playSound('trigger');
                         executeDigitTrade(vDir, vSeq, false);
                     }
@@ -2107,20 +2224,16 @@
                     highDigitSequence.push(lastDigit);
                 } else {
                     highDigitSequence = [];
-                    highTriggerLogged = false;
                 }
 
                 if (lastDigit <= overBarrier) {
                     lowDigitSequence.push(lastDigit);
                 } else {
                     lowDigitSequence = [];
-                    lowTriggerLogged = false;
                 }
             } else if (selectedBotStrategy !== 'digits') {
                 highDigitSequence = [];
                 lowDigitSequence = [];
-                highTriggerLogged = false;
-                lowTriggerLogged = false;
             }
 
             if (selectedBotStrategy === 'digits' && isBotRunning && !isBotPaused && !isTradeInProgress && !justTriggeredFromVirtual) {
@@ -2129,48 +2242,48 @@
                     pendingGaleDirection = null;
                     highDigitSequence = [];
                     lowDigitSequence = [];
-                    highTriggerLogged = false;
-                    lowTriggerLogged = false;
                     const galeBarrierLabel = useCentralBarrierOnGale
                         ? (galeDirection === 'over' ? 'Acima de 4 (~95%)' : 'Abaixo de 5 (~95%)')
                         : (galeDirection === 'over' ? `Acima de ${overBarrier}` : `Abaixo de ${underBarrier}`);
                     addLog(`Recuperação (Gale ${martingaleStep}): entrando no próximo tick em ${galeBarrierLabel} ($${currentStake.toFixed(2)}).`, 'ORDEM');
                     executeDigitTrade(galeDirection, [], true);
                 } else if (!pendingVirtualCheck) {
-                    let triggeredDir = null;
-                    let triggerSeq = [];
+                    let candidateDir = null;
+                    let candidateSeq = [];
 
-                    if (lowDigitSequence.length >= requiredCount && !lowTriggerLogged) {
-                        triggeredDir = 'over';
-                        triggerSeq = lowDigitSequence.slice(-requiredCount);
-                        lowTriggerLogged = true;
+                    if (requiredCount <= 0) {
+                        // Sem sequência prévia: avalia direção conforme o último dígito
+                        if (lastDigit <= overBarrier) {
+                            candidateDir = 'over';
+                            candidateSeq = [lastDigit];
+                        } else if (lastDigit >= underBarrier) {
+                            candidateDir = 'under';
+                            candidateSeq = [lastDigit];
+                        }
+                    } else if (lowDigitSequence.length >= requiredCount) {
+                        candidateDir = 'over';
+                        candidateSeq = lowDigitSequence.slice(-requiredCount);
                         lowDigitSequence = [];
                         highDigitSequence = [];
-                        lowTriggerLogged = false;
-                    } else if (highDigitSequence.length >= requiredCount && !highTriggerLogged) {
-                        triggeredDir = 'under';
-                        triggerSeq = highDigitSequence.slice(-requiredCount);
-                        highTriggerLogged = true;
+                    } else if (highDigitSequence.length >= requiredCount) {
+                        candidateDir = 'under';
+                        candidateSeq = highDigitSequence.slice(-requiredCount);
                         highDigitSequence = [];
                         lowDigitSequence = [];
-                        highTriggerLogged = false;
                     }
 
-                    if (triggeredDir) {
-                        if (!passesProbabilityFilter(triggeredDir)) {
-                            const stats = getDigitZoneStats();
-                            const pct = triggeredDir === 'over' ? stats.lowPct : stats.highPct;
-                            const reqPct = (triggeredDir === 'over' ? stats.expectedLowPct : stats.expectedHighPct) + digitProbExtraPct;
-                            addLog(`Sinal [${triggerSeq.join(', ')}] filtrado por probabilidade (${pct.toFixed(0)}% < ${reqPct.toFixed(0)}% nos últimos 25t).`, 'SISTEMA');
+                    if (candidateDir && passesBothStrategyReadings(candidateDir, candidateSeq)) {
+                        const dirLabel = candidateDir === 'over' ? `Acima de ${overBarrier}` : `Abaixo de ${underBarrier}`;
+                        if (digitTriggerType === 'virtual_loss' && virtualLossRequired > 0) {
+                            pendingVirtualCheck = { direction: candidateDir, triggerSeq: candidateSeq };
+                            addLog(`Leituras válidas [${candidateSeq.join(', ')}] → Iniciando teste VIRTUAL em ${dirLabel} (alvo ${virtualLossRequired} loss virtual)...`, 'GATILHO');
                         } else if (virtualLossRequired > 0) {
-                            pendingVirtualCheck = { direction: triggeredDir, triggerSeq };
-                            const dirLabel = triggeredDir === 'over' ? `Acima de ${overBarrier}` : `Abaixo de ${underBarrier}`;
-                            addLog(`Gatilho [${triggerSeq.join(', ')}] aprovado! Testando entrada VIRTUAL em ${dirLabel} no próximo tick...`, 'GATILHO');
+                            pendingVirtualCheck = { direction: candidateDir, triggerSeq: candidateSeq };
+                            addLog(`Gatilho [${candidateSeq.join(', ')}] aprovado! Testando entrada VIRTUAL em ${dirLabel} no próximo tick...`, 'GATILHO');
                         } else {
-                            const dirLabel = triggeredDir === 'over' ? `Acima de ${overBarrier}` : `Abaixo de ${underBarrier}`;
-                            addLog(`GATILHO CONFIRMADO [${triggerSeq.join(', ')}] → compra REAL ${dirLabel}.`, 'GATILHO');
+                            addLog(`GATILHO CONFIRMADO [${candidateSeq.join(', ')}] → compra REAL ${dirLabel}.`, 'GATILHO');
                             playSound('trigger');
-                            executeDigitTrade(triggeredDir, triggerSeq, false);
+                            executeDigitTrade(candidateDir, candidateSeq, false);
                         }
                     }
                 }
@@ -2191,25 +2304,45 @@
         function updateTriggerUI(requiredCount) {
             const showingLow = lowDigitSequence.length >= highDigitSequence.length && lowDigitSequence.length > 0;
             const activeSequence = showingLow ? lowDigitSequence : highDigitSequence;
-            const count = Math.min(activeSequence.length, requiredCount);
-            document.getElementById('trigger-fraction-text').innerText = `${count} / ${requiredCount}`;
+            const effectiveTarget = Math.max(1, Math.min(10, requiredCount || 1));
+            const count = requiredCount > 0 ? Math.min(activeSequence.length, effectiveTarget) : 0;
+
+            document.getElementById('trigger-fraction-text').innerText = requiredCount > 0
+                ? `${count} / ${requiredCount}`
+                : `Livre (0 / Nenhum)`;
+
             const signalLabel = showingLow
                 ? `baixos (0–${overBarrier}) → Acima de ${overBarrier}`
                 : `altos (${underBarrier}–9) → Abaixo de ${underBarrier}`;
-            document.getElementById('trigger-title').innerText = count > 0
-                ? `Gatilhos: ${requiredCount} ticks ${signalLabel}`
-                : `Gatilhos: ${requiredCount} ticks baixos (0–${overBarrier}) ou altos (${underBarrier}–9)`;
-            document.getElementById('trigger-summary').innerText = `${requiredCount} ticks baixos (0–${overBarrier}) ou altos (${underBarrier}–9)`;
+
+            if (digitTriggerType === 'virtual_loss') {
+                document.getElementById('trigger-title').innerText = `Gatilho por Loss Virtual (${virtualLossRequired}x) · ${requiredCount > 0 ? requiredCount + ' ticks' : 'Sem seq. ticks'}`;
+                document.getElementById('trigger-summary').innerText = `Loss Virtual (${virtualLossRequired}x) + ${requiredCount > 0 ? requiredCount + ' ticks' : 'Sem seq.'}`;
+            } else {
+                document.getElementById('trigger-title').innerText = requiredCount > 0
+                    ? (count > 0
+                        ? `Gatilhos: ${requiredCount} ticks ${signalLabel}`
+                        : `Gatilhos: ${requiredCount} ticks baixos (0–${overBarrier}) ou altos (${underBarrier}–9)`)
+                    : `Gatilho: Nenhum tick prévio (0–${overBarrier} Over / ${underBarrier}–9 Under)`;
+                document.getElementById('trigger-summary').innerText = requiredCount > 0
+                    ? `${requiredCount} ticks baixos (0–${overBarrier}) ou altos (${underBarrier}–9)`
+                    : `Sem sequência de ticks (Nenhum)`;
+            }
+
             const slotsContainer = document.getElementById('trigger-slots-container');
-            slotsContainer.style.gridTemplateColumns = `repeat(${requiredCount}, minmax(0, 1fr))`;
+            slotsContainer.style.gridTemplateColumns = `repeat(${Math.min(5, effectiveTarget)}, minmax(0, 1fr))`;
 
             const badge = document.getElementById('trigger-status-badge');
             const card = document.getElementById('trigger-card');
 
             if (pendingVirtualCheck && isBotRunning) {
-                badge.innerText = 'TESTANDO LOSS VIRTUAL';
+                badge.innerText = digitTriggerType === 'virtual_loss' ? 'GATILHO LOSS VIRTUAL' : 'TESTANDO LOSS VIRTUAL';
                 badge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse';
                 card.classList.add('glow-amber');
+            } else if (requiredCount <= 0) {
+                badge.innerText = pendingGaleDirection && isBotRunning ? `Recuperação (Gale ${martingaleStep})` : 'Modo Sem Sequência (Nenhum)';
+                badge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-800 text-cyan-300 border border-borderBg';
+                card.classList.remove('glow-amber');
             } else if (count === 0) {
                 badge.innerText = pendingGaleDirection && isBotRunning ? `Recuperação (Gale ${martingaleStep})` : `Aguardando Gatilho (0/${requiredCount})`;
                 badge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-borderBg';
@@ -2224,14 +2357,18 @@
                 card.classList.add('glow-amber');
             }
 
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 10; i++) {
                 const slot = document.getElementById(`slot-${i}`);
                 const slotVal = document.getElementById(`slot-val-${i}`);
-                slot.classList.toggle('hidden', i >= requiredCount);
+                if (!slot || !slotVal) continue;
+                const shouldShow = requiredCount > 0 && i < effectiveTarget;
+                slot.classList.toggle('hidden', !shouldShow);
                 const label = slot.querySelector('span');
-                label.innerText = i === requiredCount - 1 ? `${i + 1}º Gatilho` : `${i + 1}º Tick`;
+                if (label) {
+                    label.innerText = i === effectiveTarget - 1 ? `${i + 1}º Gatilho` : `${i + 1}º Tick`;
+                }
 
-                if (i < count) {
+                if (shouldShow && i < count) {
                     slotVal.innerText = activeSequence[i];
                     slot.className = showingLow
                         ? 'h-14 rounded-xl bg-amber-500/20 border border-amber-500/50 flex flex-col items-center justify-center transition led-active'
@@ -2322,8 +2459,6 @@
 
             highDigitSequence = [];
             lowDigitSequence = [];
-            highTriggerLogged = false;
-            lowTriggerLogged = false;
 
             balance += profit;
             totalProfit += profit;
@@ -2464,7 +2599,8 @@
                         ? `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse inline-block"></span> Bot 2 · Aguardando próximo sinal para Gale ${martingaleStep} ($${currentStake.toFixed(2)})...`
                         : `<span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse inline-block"></span> Bot 2 · Micro-Impulso / Fluxo monitorando (1m)...`;
                 } else {
-                    document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Monitorando Gatilho (${requiredTriggerTicks} ticks)...`;
+                    const statusSeqLabel = requiredTriggerTicks > 0 ? `${requiredTriggerTicks} ticks` : 'sem seq.';
+                    document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Ativo · Monitorando (${statusSeqLabel})...`;
                 }
             }
         }
@@ -2588,6 +2724,7 @@
                     showToast('Entrada inicial mínima recomendada é $0.35.', 'warning');
                     return;
                 }
+                requiredTriggerTicks = triggerSequenceMode === 'none' ? 0 : getSanitizedCustomTicks();
                 currentStake = initialStake;
                 martingaleStep = 0;
             }
@@ -2605,13 +2742,7 @@
             document.getElementById('btn-stop').classList.remove('opacity-50', 'cursor-not-allowed', 'bg-red-600/20', 'text-red-400');
             document.getElementById('btn-stop').classList.add('bg-red-600', 'hover:bg-red-500', 'text-white', 'cursor-pointer');
 
-            ['trigger-count-select', 'digit-over-barrier', 'digit-under-barrier'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.disabled = true;
-                    el.classList.add('opacity-50', 'cursor-not-allowed');
-                }
-            });
+            syncBot1ControlsDisabledState();
 
             if (selectedBotStrategy === 'agile') {
                 const modeLabel = document.getElementById('agile-mode')?.selectedOptions[0]?.text || 'Auto';
@@ -2620,8 +2751,11 @@
                 if (agState) agState.innerText = 'Ativo · Monitorando 1m';
                 addLog(`Bot 2 · CALL / PUT Ágil (${modeLabel}) INICIADO! Banca: $${profile.bankroll.toFixed(2)} · Base: $${currentStake.toFixed(2)} | Meta: ${targetWins} vitórias.`, 'SISTEMA');
             } else {
-                document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Ativo · Monitorando Gatilhos (${requiredTriggerTicks} ticks)`;
-                addLog(`Bot de Dígitos INICIADO! Banca: $${profile.bankroll.toFixed(2)} · Base: $${currentStake.toFixed(2)} | Meta: ${targetWins} vitórias.`, 'SISTEMA');
+                const trigDesc = digitTriggerType === 'virtual_loss'
+                    ? `Gatilho Loss Virtual (${virtualLossRequired}x)`
+                    : (requiredTriggerTicks > 0 ? `${requiredTriggerTicks} ticks` : 'Sem sequência (Nenhum)');
+                document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Ativo · ${trigDesc}`;
+                addLog(`Bot de Dígitos INICIADO! Gatilho: ${trigDesc} | Banca: $${profile.bankroll.toFixed(2)} · Base: $${currentStake.toFixed(2)} | Meta: ${targetWins} vitórias.`, 'SISTEMA');
             }
             showToast('Robô iniciado!', 'success');
         }
@@ -2676,13 +2810,7 @@
             document.getElementById('btn-stop').classList.add('opacity-50', 'cursor-not-allowed', 'bg-red-600/20', 'text-red-400');
             document.getElementById('btn-stop').classList.remove('bg-red-600', 'hover:bg-red-500', 'text-white', 'cursor-pointer');
 
-            ['trigger-count-select', 'digit-over-barrier', 'digit-under-barrier'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el && selectedBotStrategy === 'digits') {
-                    el.disabled = false;
-                    el.classList.remove('opacity-50', 'cursor-not-allowed');
-                }
-            });
+            syncBot1ControlsDisabledState();
 
             document.getElementById('bot-status-text').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span> Desativado / Aguardando`;
             updateTriggerUI(requiredTriggerTicks);
@@ -2708,8 +2836,6 @@
             pendingVirtualCheck = null;
             highDigitSequence = [];
             lowDigitSequence = [];
-            highTriggerLogged = false;
-            lowTriggerLogged = false;
             settledContractIds.clear();
             const profile = getActiveBankrollProfile();
             currentStake = selectedBotStrategy === 'agile'
